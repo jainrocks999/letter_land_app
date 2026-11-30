@@ -25,10 +25,11 @@ const CustomTopbar: React.FC<CustomTopbarProps> = ({ data, progress }) => {
   useEffect(() => {
     if (progress == null) return;
 
-    maybeShowProgressAd(
-      (data.navigate?.toLowerCase() as string) ?? 'activity',
-      progress,
-    );
+    const key = (data.navigate?.toLowerCase() as string) ?? 'activity';
+    // Storytelling ads har 2 story complete hone par handle hote hain.
+    if (key.includes('storytelling')) return;
+
+    maybeShowProgressAd(key, progress);
   }, [progress, data.navigate]);
 
   const handleGoback = () => {

@@ -188,3 +188,16 @@ export const maybeShowProgressAd = (key: string, progress: number) => {
 
   showInterstitial();
 };
+
+let completedStoryCount = 0;
+
+/**
+ * Har 2 story complete hone ke baad interstitial dikhao.
+ */
+export const maybeShowStoryCompletionAd = () => {
+  if (!adsReady) return;
+  completedStoryCount += 1;
+  if (completedStoryCount % 2 === 0) {
+    showInterstitial();
+  }
+};
