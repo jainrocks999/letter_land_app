@@ -4,8 +4,11 @@
   "react-native-google-mobile-ads": {
     "childDirectedOnly": true,
     "android_app_id": "ca-app-pub-3339897183017333~8230875932",
+    "ios_app_id":"ca-app-pub-3339897183017333~8706317418",
     "delay_app_measurement_init": true,
     "androidBannerUnitId": "ca-app-pub-3339897183017333/3495882015",
-    "androidInterstitialUnitId": "ca-app-pub-3339897183017333/2135708049"
+    "iosBannerUnitId":"ca-app-pub-3339897183017333/5052519574",
+    "androidInterstitialUnitId": "ca-app-pub-3339897183017333/2135708049",
+    "iosNativeUnitId":"ca-app-pub-3339897183017333/1458382788"
   }
 }

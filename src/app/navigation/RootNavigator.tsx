@@ -22,9 +22,11 @@ import SpellWordsScreen from '../../features/spellWords/SpellWordsScreen';
 import BingoScreen from '../../features/bingo/BingoScreen';
 import StoryTellingListScreen from '../../features/storytelling/StoryTellingListScreen';
 import StoryTellingReadScreen from '../../features/storytelling/StoryTellingReadScreen';
-import { useState } from 'react';
-import { View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Platform, View } from 'react-native';
 import BannerAdView from '../../components/ads/BannerAdView';
+import { setNativeInterstitialHandler } from '../../services/ads.service';
+import NativeInterstitialAd from '../../components/ads/NativeInterstitialAd';
 
 const ACTIVITY_ROUTES: string[] = [
   ROUTES.LEARNING,
@@ -48,9 +50,14 @@ const BANNER_ROUTES: string[] = [
 
 const RootNavigator = () => {
   const [showBanner, setShowBanner] = useState(false);
+  const [nativeAdVisible, setNativeAdVisible] = useState(false);
 
   const Stack = createNativeStackNavigator<RootStackParamList>();
   const navigationRef = useNavigationContainerRef<RootStackParamList>();
+
+  useEffect(() => {
+    setNativeInterstitialHandler(() => setNativeAdVisible(true));
+  }, []);
 
   const syncRoute = () => {
     const routeName = navigationRef.getCurrentRoute()?.name;
@@ -101,6 +108,12 @@ const RootNavigator = () => {
           />
         </Stack.Navigator>
         {showBanner && <BannerAdView />}
+        {Platform.OS === 'ios' && (
+  <NativeInterstitialAd
+    visible={nativeAdVisible}
+    onClose={() => setNativeAdVisible(false)}
+  />
+)}
       </View>
     </NavigationContainer>
   );

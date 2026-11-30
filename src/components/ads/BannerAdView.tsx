@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import {
   BannerAd,
   BannerAdSize,
@@ -11,7 +11,11 @@ import appConfig from '../../../app.json';
 const adsConfig = appConfig['react-native-google-mobile-ads'];
 
 // Development me test ID, release me app.json wali real ID
-const UNIT_ID = __DEV__ ? TestIds.ADAPTIVE_BANNER : adsConfig.androidBannerUnitId;
+const UNIT_ID = __DEV__
+  ? TestIds.ADAPTIVE_BANNER
+  : Platform.OS === 'ios'
+  ? adsConfig.iosBannerUnitId
+  : adsConfig.androidBannerUnitId;
 
 const STRIP_HEIGHT = 50;
 

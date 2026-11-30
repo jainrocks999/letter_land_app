@@ -7,6 +7,7 @@ import mobileAds, {
   TestIds,
 } from 'react-native-google-mobile-ads';
 import appConfig from '../../app.json';
+import { Platform } from 'react-native';
 
 const adsConfig = appConfig['react-native-google-mobile-ads'];
 const UNIT_ID = __DEV__
@@ -22,7 +23,7 @@ let showing = false;
 let wantsShow = false;
 let pendingAction: (() => void) | null = null;
 
-let adsReady=false;
+let adsReady = false;
 
 const AD_PROGRESS_THRESHOLDS = [30, 60, 90];
 const shownProgressAds = new Map<string, Set<number>>();
@@ -140,6 +141,11 @@ export const initInterstitial = () => {
 };
 
 export const showInterstitial = (onDone?: () => void) => {
+  if (Platform.OS === 'ios') {
+    if (showNativeInterstitial) showNativeInterstitial();
+    onDone?.();
+    return;
+  }
   if (!adsReady) {
     onDone?.();
     return;
@@ -200,4 +206,9 @@ export const maybeShowStoryCompletionAd = () => {
   if (completedStoryCount % 2 === 0) {
     showInterstitial();
   }
+};
+
+let showNativeInterstitial: (() => void) | null = null;
+export const setNativeInterstitialHandler = (fn: () => void) => {
+  showNativeInterstitial = fn;
 };
