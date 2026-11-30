@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Platform, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import {
   BannerAd,
   BannerAdSize,
@@ -19,7 +19,18 @@ const UNIT_ID = __DEV__
 
 const STRIP_HEIGHT = 50;
 
-const BannerAdView = () => {
+interface BannerAdViewProps {
+  // while locked, taps hit an invisible layer instead of the ad (parent gate)
+  locked?: boolean;
+  onLockedPress?: () => void;
+  onAdClicked?: () => void;
+}
+
+const BannerAdView = ({
+  locked = false,
+  onLockedPress,
+  onAdClicked,
+}: BannerAdViewProps) => {
   const [adWidth, setAdWidth] = useState(0);
 
   return (
@@ -45,6 +56,15 @@ const BannerAdView = () => {
           onAdFailedToLoad={error =>
             console.warn('[ads] banner failed:', error)
           }
+          onAdClicked={onAdClicked}
+        />
+      )}
+      {adWidth > 0 && locked && (
+        <Pressable
+          style={StyleSheet.absoluteFill}
+          onPress={onLockedPress}
+          accessibilityRole="button"
+          accessibilityLabel="Ad. Grown-ups only"
         />
       )}
     </View>

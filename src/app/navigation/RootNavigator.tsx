@@ -27,6 +27,8 @@ import { Platform, View } from 'react-native';
 import BannerAdView from '../../components/ads/BannerAdView';
 import { setNativeInterstitialHandler } from '../../services/ads.service';
 import NativeInterstitialAd from '../../components/ads/NativeInterstitialAd';
+import ParentGateModal from '../../components/parentGateModal/ParentGateModal';
+import useToast from '../contexts/toast/useToast';
 
 const ACTIVITY_ROUTES: string[] = [
   ROUTES.LEARNING,
@@ -48,9 +50,16 @@ const BANNER_ROUTES: string[] = [
   ...ACTIVITY_ROUTES,
 ];
 
+// iOS Kids Category: ad taps leave the app, so they sit behind the parent gate.
+// After the gate the banner stays tappable for one click or this long.
+const BANNER_UNLOCK_MS = 30 * 1000;
+
 const RootNavigator = () => {
   const [showBanner, setShowBanner] = useState(false);
   const [nativeAdVisible, setNativeAdVisible] = useState(false);
+  const [bannerGateVisible, setBannerGateVisible] = useState(false);
+  const [bannerUnlocked, setBannerUnlocked] = useState(false);
+  const { showToast } = useToast();
 
   const Stack = createNativeStackNavigator<RootStackParamList>();
   const navigationRef = useNavigationContainerRef<RootStackParamList>();
@@ -58,6 +67,18 @@ const RootNavigator = () => {
   useEffect(() => {
     setNativeInterstitialHandler(() => setNativeAdVisible(true));
   }, []);
+
+  useEffect(() => {
+    if (!bannerUnlocked) return;
+    const timer = setTimeout(() => setBannerUnlocked(false), BANNER_UNLOCK_MS);
+    return () => clearTimeout(timer);
+  }, [bannerUnlocked]);
+
+  const handleBannerGateConfirm = () => {
+    setBannerGateVisible(false);
+    setBannerUnlocked(true);
+    showToast('Unlocked! Tap the ad again to open it.', '🔓');
+  };
 
   const syncRoute = () => {
     const routeName = navigationRef.getCurrentRoute()?.name;
@@ -107,7 +128,19 @@ const RootNavigator = () => {
             component={ParentDashboardScreen}
           />
         </Stack.Navigator>
-        {showBanner && <BannerAdView />}
+        {showBanner && (
+          <BannerAdView
+            locked={Platform.OS === 'ios' && !bannerUnlocked}
+            onLockedPress={() => setBannerGateVisible(true)}
+            onAdClicked={() => setBannerUnlocked(false)}
+          />
+        )}
+        <ParentGateModal
+          visible={bannerGateVisible}
+          message="Ads open a website or the App Store. Ask a grown-up to solve this:"
+          onConfirm={handleBannerGateConfirm}
+          onCancel={() => setBannerGateVisible(false)}
+        />
         {Platform.OS === 'ios' && (
   <NativeInterstitialAd
     visible={nativeAdVisible}

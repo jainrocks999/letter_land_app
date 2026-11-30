@@ -1,5 +1,6 @@
 import {
   NativeAd,
+  NativeAdEventType,
   NativeAdView,
   NativeAsset,
   NativeAssetType,
@@ -9,6 +10,8 @@ import {
 import appConfig from '../../../app.json';
 import { useEffect, useRef, useState } from 'react';
 import { Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import ParentGate from '../settingsModal/components/ParentGate';
+import { rf } from '../../utils/responsive';
 
 type Props = {
   visible: boolean;
@@ -23,6 +26,9 @@ const NativeInterstitialAd: React.FC<Props> = ({ visible, onClose }) => {
   const [nativeAd, setNatvieAd] = useState<NativeAd | null>(null);
   const [showCloseButton, setShowCloseButton] = useState(false);
   const [countdown, setCountdown] = useState(CLOSE_COUNTDOWN_SECONDS);
+  // iOS Kids Category: an ad tap leaves the app, so a grown-up unlocks it first
+  const [gateVisible, setGateVisible] = useState(false);
+  const [unlocked, setUnlocked] = useState(false);
   const onCloseRef = useRef(onClose);
 
   useEffect(() => {
@@ -35,6 +41,8 @@ const NativeInterstitialAd: React.FC<Props> = ({ visible, onClose }) => {
     let mounted = true;
     let loadedAd: NativeAd | null = null;
     setShowCloseButton(false);
+    setGateVisible(false);
+    setUnlocked(false);
     setCountdown(CLOSE_COUNTDOWN_SECONDS);
 
     NativeAd.createForAdRequest(UNIT_ID, {
@@ -58,6 +66,15 @@ const NativeInterstitialAd: React.FC<Props> = ({ visible, onClose }) => {
       setCountdown(CLOSE_COUNTDOWN_SECONDS);
     };
   }, [visible]);
+
+  // lock again after the one click the grown-up unlocked
+  useEffect(() => {
+    if (!nativeAd) return;
+    const sub = nativeAd.addAdEventListener(NativeAdEventType.CLICKED, () =>
+      setUnlocked(false),
+    );
+    return () => sub.remove();
+  }, [nativeAd]);
 
   useEffect(() => {
     if (!visible || !nativeAd) return;
@@ -132,6 +149,32 @@ const NativeInterstitialAd: React.FC<Props> = ({ visible, onClose }) => {
             </Pressable>
           </NativeAsset>
         </NativeAdView>
+
+        {unlocked ? (
+          <Text style={styles.unlockedHint}>Tap the ad again to open it.</Text>
+        ) : (
+          <Pressable
+            style={StyleSheet.absoluteFill}
+            onPress={() => setGateVisible(true)}
+            accessibilityRole="button"
+            accessibilityLabel="Ad. Grown-ups only"
+          />
+        )}
+
+        {gateVisible && (
+          <View style={styles.gateOverlay}>
+            <View style={styles.gateCard}>
+              <ParentGate
+                message="Ads open a website or the App Store. Ask a grown-up to solve this:"
+                onConfirm={() => {
+                  setGateVisible(false);
+                  setUnlocked(true);
+                }}
+                onCancel={() => setGateVisible(false)}
+              />
+            </View>
+          </View>
+        )}
       </View>
     </Modal>
   );
@@ -152,6 +195,9 @@ const styles= StyleSheet.create({
   advertiser: { fontSize: 14, color: '#666', marginBottom: 16 },
   cta: { backgroundColor: '#1a73e8', paddingVertical: 14, borderRadius: 10, alignItems: 'center' },
   ctaText: { color: '#fff', fontSize: 16, fontWeight: '700' },
+  unlockedHint: { textAlign: 'center', fontSize: 14, fontWeight: '700', color: '#1a73e8', marginTop: 12 },
+  gateOverlay: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 20, backgroundColor: 'rgba(0, 0, 0, 0.5)', justifyContent: 'center', alignItems: 'center' },
+  gateCard: { width: '88%', maxWidth: 420, backgroundColor: '#f4eee2', borderColor: '#d9a441', borderWidth: 2, borderBottomWidth: rf(10), borderRadius: rf(30), padding: rf(20) },
 })
 
 export default NativeInterstitialAd;

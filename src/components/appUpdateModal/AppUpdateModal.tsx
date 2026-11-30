@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { AppUpdateType } from '../../config/appUpdate';
+import ParentGate from '../settingsModal/components/ParentGate';
 
 type Props = {
   visible: boolean;
@@ -11,6 +12,17 @@ type Props = {
 
 const AppUpdateModal = ({ visible, type, onUpdate, onLater }: Props) => {
   const isForce = type === AppUpdateType.FORCE;
+  // "Update" opens the App Store, so a grown-up has to pass the gate first
+  const [showGate, setShowGate] = useState(false);
+
+  useEffect(() => {
+    if (!visible) setShowGate(false);
+  }, [visible]);
+
+  const handleGateConfirm = () => {
+    setShowGate(false);
+    onUpdate();
+  };
 
   return (
     <Modal
@@ -23,25 +35,41 @@ const AppUpdateModal = ({ visible, type, onUpdate, onLater }: Props) => {
     >
       <View style={styles.backdrop}>
         <View style={styles.card}>
-          <Text style={styles.title}>
-            {isForce ? 'Update required' : 'Update available'}
-          </Text>
-          <Text style={styles.message}>
-            {isForce
-              ? 'A new version of eLetter is required to continue.'
-              : 'A new version of eLetter is available. Update now for the best experience.'}
-          </Text>
+          {showGate ? (
+            <ParentGate
+              message="Updating opens the App Store. Ask a grown-up to solve this:"
+              onConfirm={handleGateConfirm}
+              onCancel={() => setShowGate(false)}
+            />
+          ) : (
+            <>
+              <Text style={styles.title}>
+                {isForce ? 'Update required' : 'Update available'}
+              </Text>
+              <Text style={styles.message}>
+                {isForce
+                  ? 'A new version of eLetter is required to continue.'
+                  : 'A new version of eLetter is available. Update now for the best experience.'}
+              </Text>
 
-          <View style={styles.actions}>
-            {!isForce && (
-              <Pressable style={[styles.btn, styles.laterBtn]} onPress={onLater}>
-                <Text style={styles.laterText}>Later</Text>
-              </Pressable>
-            )}
-            <Pressable style={[styles.btn, styles.updateBtn]} onPress={onUpdate}>
-              <Text style={styles.updateText}>Update</Text>
-            </Pressable>
-          </View>
+              <View style={styles.actions}>
+                {!isForce && (
+                  <Pressable
+                    style={[styles.btn, styles.laterBtn]}
+                    onPress={onLater}
+                  >
+                    <Text style={styles.laterText}>Later</Text>
+                  </Pressable>
+                )}
+                <Pressable
+                  style={[styles.btn, styles.updateBtn]}
+                  onPress={() => setShowGate(true)}
+                >
+                  <Text style={styles.updateText}>Update</Text>
+                </Pressable>
+              </View>
+            </>
+          )}
         </View>
       </View>
     </Modal>
