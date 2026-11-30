@@ -1,5 +1,5 @@
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import React from 'react';
+import React, { useEffect } from 'react';
 import FontAwesome6 from '@react-native-vector-icons/fontawesome6';
 import ProgressBar from '../progressBar/ProgressBar';
 import { ActivityCard } from '../../features/home/data/home.data';
@@ -10,6 +10,7 @@ import { ActivitiesKey } from '../../services/mmkv.service';
 import useActivityProContext from '../../app/contexts/activityProgress/useActivityProgress';
 import StarCounterStatic from '../starCounter/StarCounterStatic';
 import { rf } from '../../utils/responsive';
+import { maybeShowProgressAd } from '../../services/ads.service';
 
 interface CustomTopbarProps {
   data: ActivityCard;
@@ -20,6 +21,16 @@ const CustomTopbar: React.FC<CustomTopbarProps> = ({ data, progress }) => {
   const { updateProgress } = useActivityProContext();
   const navigation =
     useNavigation<StackNavigationProps<typeof ROUTES.LEARNING>>();
+
+  useEffect(() => {
+    if (progress == null) return;
+
+    maybeShowProgressAd(
+      (data.navigate?.toLowerCase() as string) ?? 'activity',
+      progress,
+    );
+  }, [progress, data.navigate]);
+
   const handleGoback = () => {
     // console.log(data.navigate?.toLowerCase(), progress);
     updateProgress({

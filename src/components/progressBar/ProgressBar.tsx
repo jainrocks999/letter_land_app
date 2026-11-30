@@ -22,11 +22,20 @@ const ProgressBar = ({
   const isFocused = useIsFocused();
 
   // Progress often changes while this screen is hidden under another one (Home
-  // updates as the kid leaves an activity), so the bar fills once its screen is
-  // back on top, where the kid can see it.
+  // updates as the kid leaves an activity), so normally we animate only when the
+  // screen is back on top. But an interstitial close can remount this bar while
+  // focus is still unsettled — in that case sync instantly, otherwise it would
+  // stay at 0 until the next progress change.
   useEffect(() => {
-    if (!isFocused) return;
-    fill.value = withTiming(Math.max(0, Math.min(progress / 100, 1)), {
+    const safeProgress = Number.isFinite(progress) ? progress : 0;
+    const target = Math.max(0, Math.min(safeProgress / 100, 1));
+
+    if (!isFocused) {
+      fill.value = target;
+      return;
+    }
+
+    fill.value = withTiming(target, {
       duration: 800,
       easing: Easing.out(Easing.cubic),
     });

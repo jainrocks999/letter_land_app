@@ -35,6 +35,7 @@ import SuccessModal from '../../components/customModal/CustomModel';
 import TTSService from '../../services/tts.service';
 import TTSEventService from '../../services/ttsEvents.service';
 import { isTablet, rf } from '../../utils/responsive';
+import { maybeShowProgressAd } from '../../services/ads.service';
 
 interface SpokenRange {
   start: number;
@@ -149,6 +150,14 @@ const StoryTellingReadScreen = () => {
   const progress = totalPages
     ? Math.round(((pageIndex + 1) / totalPages) * 100)
     : 0;
+
+  useEffect(() => {
+    maybeShowProgressAd(
+      (data.navigate?.toLowerCase() as string) ?? 'storytellingread',
+      progress,
+    );
+  }, [progress, data.navigate]);
+
   const pageWords = useMemo(
     () => (currentPage ? splitWords(currentPage.text) : []),
     [currentPage],
