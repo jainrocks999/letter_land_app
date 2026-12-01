@@ -21,6 +21,7 @@ import { ActivitiesKey } from '../../services/mmkv.service';
 import useActivityProContext from '../../app/contexts/activityProgress/useActivityProgress';
 import useActivityRewards from '../../hooks/useActivityRewards';
 import { isTablet, rf } from '../../utils/responsive';
+import useCompactLayout from '../../hooks/useCompactLayout';
 
 const MatchingScreen: React.FC = () => {
   const route = useRoute<StackRouteProps<typeof ROUTES.MATCHING>>();
@@ -36,7 +37,8 @@ const MatchingScreen: React.FC = () => {
   const { rewardCorrect, rewardWrong, rewardComplete, startNewRound } =
     useActivityRewards(data);
   const matchedCountRef = useRef(0);
-
+  const { scale: layoutScale, rv, onLayout } = useCompactLayout();
+  
   const tablet=isTablet()
 
   useEffect(() => {
@@ -119,7 +121,8 @@ const MatchingScreen: React.FC = () => {
 
   return (
     <View
-      style={[styles.container, { backgroundColor: `${data.darkColor}33` }]}
+      onLayout={onLayout}
+      style={[styles.container, { backgroundColor: `${data.darkColor}33`, gap: rv(18)}]}
     >
       <CustomTopbar
         data={data}
@@ -133,6 +136,7 @@ const MatchingScreen: React.FC = () => {
         style={styles.headingSection}
         heading={data.cardTitle}
         subText="Match letters to pictures with Buddy! Find the picture that starts with each letter."
+        scale={layoutScale}
       />
 
       <View

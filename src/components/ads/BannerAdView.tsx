@@ -19,6 +19,10 @@ const UNIT_ID = __DEV__
 
 const STRIP_HEIGHT = 50;
 
+// Reserve the banner slot before the ad loads, so the screen layout does not
+// jump the moment the ad arrives (worse on shorter iPhones).
+const BANNER_SLOT_HEIGHT = rf(STRIP_HEIGHT) + rf(8);
+
 interface BannerAdViewProps {
   // while locked, taps hit an invisible layer instead of the ad (parent gate)
   locked?: boolean;
@@ -35,12 +39,7 @@ const BannerAdView = ({
 
   return (
     <View
-      style={{
-        width: '100%',
-        alignItems: 'center',
-        justifyContent: 'center',
-        paddingVertical: 4,
-      }}
+      style={styles.container}
       onLayout={event => {
         const width = Math.floor(event.nativeEvent.layout.width);
         if (width > 0) setAdWidth(width);
@@ -61,7 +60,7 @@ const BannerAdView = ({
       )}
       {adWidth > 0 && locked && (
         <Pressable
-          style={StyleSheet.absoluteFill}
+          style={styles.lockLayer}
           onPress={onLockedPress}
           accessibilityRole="button"
           accessibilityLabel="Ad. Grown-ups only"
@@ -70,5 +69,25 @@ const BannerAdView = ({
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  container: {
+    width: '100%',
+    height: BANNER_SLOT_HEIGHT,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#fff',
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: '#00000014',
+    zIndex: 1,
+  },
+  lockLayer: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+  },
+});
 
 export default BannerAdView;

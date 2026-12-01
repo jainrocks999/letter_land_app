@@ -31,7 +31,7 @@ export const styles = StyleSheet.create({
     ...contentWidth,
     borderWidth: 1.5,
     borderRadius: rf(10),
-    marginVertical: rf(tablet ? 5: 10),
+    marginVertical: rf(tablet ? 5: Platform.OS==='ios'?0: 10),
     flexDirection: 'row',
     justifyContent: 'space-between',
     padding: rf(tablet ? 16:20),

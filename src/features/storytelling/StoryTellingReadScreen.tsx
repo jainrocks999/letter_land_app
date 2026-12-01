@@ -505,7 +505,7 @@ const StoryTellingReadScreen = () => {
           <View
             style={[
               styles.exerciseFooter,
-              { paddingBottom: insets.bottom + rf(tablet? 0:14) },
+              { paddingBottom: insets.bottom + rf(tablet? 0: Platform.OS==='ios'?-12: 14) },
             ]}
           >
             <StoryExercise

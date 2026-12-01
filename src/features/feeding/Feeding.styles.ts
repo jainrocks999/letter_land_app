@@ -38,6 +38,7 @@ export const styles = StyleSheet.create({
     height:"100%",
     width: tablet ? "60%": Platform.OS==="ios" ?'90%': "95%",
     alignSelf:"center",
+    resizeMode:'stretch'
   },
   playArea: {
     ...contentWidth,

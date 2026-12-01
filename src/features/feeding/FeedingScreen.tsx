@@ -1,4 +1,4 @@
-import { View, Text, Image } from 'react-native';
+import { View, Text, Image, Platform } from 'react-native';
 import React, { useEffect, useRef, useState } from 'react';
 import { StackRouteProps } from '../../types/navigation.types';
 import { ROUTES } from '../../app/navigation/routeNames';
@@ -21,13 +21,14 @@ import {
 } from '../../utils/helperData';
 import DraggableLetter from './components/DraggableCookieLetter';
 import AnimatedCharacter from './components/AnimatedCharacter';
-import BackerySVG from './components/svgs/BackerySvg';
 import SuccessModal from '../../components/customModal/CustomModel';
 import useActivityProContext from '../../app/contexts/activityProgress/useActivityProgress';
 import { ActivitiesKey } from '../../services/mmkv.service';
 import useActivityRewards from '../../hooks/useActivityRewards';
-import { rf } from '../../utils/responsive';
 import { useRemeasureOnStageChange } from '../../utils/orientation';
+import useCompactLayout from '../../hooks/useCompactLayout';
+import { wp } from '../../utils/responsive';
+import { isTablet } from 'react-native-device-info';
 
 const FeedingScreen = () => {
   const route = useRoute<StackRouteProps<typeof ROUTES.FEEDING>>();
@@ -57,6 +58,7 @@ const FeedingScreen = () => {
     height: 0,
   });
 
+  const { scale: layoutScale, rv, onLayout } = useCompactLayout();
   const mouthRef = useRef<View>(null);
   const isResolvingRef = useRef(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -190,13 +192,18 @@ const FeedingScreen = () => {
 
   return (
     <View
-      style={[styles.container, { backgroundColor: `${data.lightColor}22` }]}
+      onLayout={onLayout}
+      style={[
+        styles.container,
+        { backgroundColor: `${data.lightColor}22`, gap: rv(18) },
+      ]}
     >
       <CustomTopbar data={data} progress={screenProgress} />
       <ScreenHeadingSection
         style={styles.headingSection}
         heading={data.cardTitle}
         subText="Pick the correct letter and feed it to Buddy! Learn your letters while helping Buddy enjoy a tasty treat!"
+        scale={layoutScale}
       />
       <View
         style={[
@@ -204,27 +211,54 @@ const FeedingScreen = () => {
           {
             backgroundColor: `${data.darkColor}33`,
             borderColor: data.darkColor,
+            paddingVertical: rv(15),
+            paddingHorizontal: rv(10),
+            marginBottom: rv(10),
+            borderRadius: rv(20),
+            borderBottomWidth: rv(7),
+            gap: rv(10),
           },
         ]}
       >
         <Text
           style={[
             styles.badgeText,
-            { backgroundColor: data.midColor, color: data.lightColor },
+            {
+              backgroundColor: data.midColor,
+              color: data.lightColor,
+              padding: rv(8),
+              borderRadius: rv(20),
+              fontSize: rv(13),
+            },
           ]}
         >
           {currentQues?.activity} Challenge
         </Text>
-        <Text style={[styles.normalHeadingText, { color: data.midColor }]}>
+        <Text
+          style={[
+            styles.normalHeadingText,
+            { color: data.midColor, fontSize: rv(16) },
+          ]}
+        >
           {isCompleted
             ? 'Congratulations! Buddy is full and happy!'
             : `Buddy is looking for the letter ${currentQues?.target.letter}! Can you help?`}
         </Text>
       </View>
-      <View style={[styles.playArea, { borderColor: data.midColor }]}>
+      <View
+        style={[
+          styles.playArea,
+          {
+            borderColor: data.midColor,
+            paddingVertical: rv(12),
+            borderBottomWidth: rv(7),
+            borderRadius: rv(10),
+          },
+        ]}
+      >
         <ActionButton
-          bottomBorderWidth={rf(5)}
-          radius={rf(50)}
+          bottomBorderWidth={rv(5)}
+          radius={rv(50)}
           backgroundColor={data.lightColor || data.midColor}
           bottomBorderColor={data.darkColor}
           onPress={handlePlay}
@@ -233,15 +267,25 @@ const FeedingScreen = () => {
           <FontAwesome6
             name={isSpeaking ? 'volume-high' : 'play'}
             iconStyle="solid"
-            size={rf(18)}
+            size={rv(18)}
             color={data.midColor}
           />
         </ActionButton>
-        <Text style={[styles.questionText, { color: data.darkColor }]}>
+        <Text
+          style={[
+            styles.questionText,
+            {
+              color: data.darkColor,
+              paddingLeft: rv(20),
+              fontSize: rv(23),
+              marginBottom: rv(10),
+            },
+          ]}
+        >
           {questionAsk}
         </Text>
         <View ref={mouthRef} onLayout={updateMouthRect}>
-          <AnimatedCharacter state={characterState} />
+          <AnimatedCharacter state={characterState} scale={layoutScale} />
         </View>
         <View
           style={styles.optionsContainer}
@@ -254,11 +298,10 @@ const FeedingScreen = () => {
             );
           }}
         >
-          <Image 
-          source={require('../../assets/images/Backery.webp')}
+          <Image
+            source={require('../../assets/images/Backery.webp')}
             style={styles.trayImg}
           />
-          {/* <BackerySVG width={'100%'} height={'100%'}  /> */}
           {traySize.width > 0 &&
             currentQues.options.map((option, index) => (
               <DraggableLetter
@@ -271,6 +314,7 @@ const FeedingScreen = () => {
                 onHoverChange={handleHoverChange}
                 colors={data}
                 traySize={traySize}
+                compactScale={layoutScale}
               />
             ))}
         </View>

@@ -33,6 +33,7 @@ import {
   findBingoLine,
   getBingoRoundConfig,
 } from './data/bingo.data';
+import useCompactLayout from '../../hooks/useCompactLayout';
 
 const pickRandom = (messages: string[]) =>
   messages[Math.floor(Math.random() * messages.length)];
@@ -67,6 +68,8 @@ const BingoScreen = () => {
   const pendingBingoRef = useRef<number[] | null>(null);
 
   const tablet = isTablet();
+  const { scale: layoutScale, rv, onLayout } = useCompactLayout();
+
   const { board, calls } = roundData;
   const currentTarget = calls[currentIndex];
   const roundConfig = getBingoRoundConfig(round);
@@ -260,12 +263,14 @@ const BingoScreen = () => {
 
   return (
     <View
-      style={[styles.container, { backgroundColor: `${data.lightColor}33` }]}
+     onLayout={onLayout}
+      style={[styles.container, { backgroundColor: `${data.lightColor}33`,gap: rv(18)}]}
     >
       <CustomTopbar data={data} progress={screenProgress} />
       <ScreenHeadingSection
         heading={data.cardTitle}
         subText="Listen to Buddy and find the letter!"
+        scale={layoutScale}
       />
       <View
         style={[
@@ -282,7 +287,7 @@ const BingoScreen = () => {
           isCorrect={isCorrect}
           styles={styles.characterFeeback}
           isSpeaking={isSpeaking}
-          imgTop={rf( tablet ? 20 : 25)}
+          imgTop={rf( tablet ? 20 : rv(23))}
         />
         <View style={styles.askingCopy}>
           <View
@@ -308,7 +313,7 @@ const BingoScreen = () => {
         <Animated.Text
           key={`${round}-${currentTarget}`}
           entering={BounceIn.springify().damping(9)}
-          style={[styles.letterText, styles.smallLetterCard]}
+          style={[styles.letterText, styles.smallLetterCard,{ fontSize: rf(tablet ? 70:rv(80)),}]}
         >
           {currentTarget}
         </Animated.Text>

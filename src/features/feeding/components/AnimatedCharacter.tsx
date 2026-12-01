@@ -10,10 +10,12 @@ import { isTablet, rf } from '../../../utils/responsive';
 
 interface Props {
   state: 'standing' | 'feed' | 'enjoy' | 'oops' | 'speaking';
+  scale?: number;
 }
 
-const AnimatedCharacter = ({ state }: Props) => {
+const AnimatedCharacter = ({ state, scale = 1 }: Props) => {
   const translateY = useSharedValue(0);
+  const rv = (size: number) => rf(size * scale);
 
   const image =
     state === 'feed'
@@ -38,7 +40,7 @@ const AnimatedCharacter = ({ state }: Props) => {
 
   const jump = () => {
     translateY.value = withSequence(
-      withTiming(-rf(25), { duration: 150 }),
+      withTiming(-rv(25), { duration: 150 }),
       withTiming(0, { duration: 180 }),
     );
   };
@@ -51,8 +53,8 @@ const AnimatedCharacter = ({ state }: Props) => {
         source={image}
         style={[
           {
-            width: rf(tablet ? 150 : Platform.OS==='ios'? 130: 160),
-            height: rf(tablet ? 150 : Platform.OS==='ios'? 130: 160),
+            width: rv(tablet ? 150 : Platform.OS === 'ios' ? 130 : 160),
+            height: rv(tablet ? 150 : Platform.OS === 'ios' ? 130 : 160),
           },
           animatedStyle,
         ]}

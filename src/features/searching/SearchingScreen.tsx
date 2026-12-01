@@ -19,6 +19,7 @@ import useActivityRewards from '../../hooks/useActivityRewards';
 import useActivityProContext from '../../app/contexts/activityProgress/useActivityProgress';
 import { ActivitiesKey } from '../../services/mmkv.service';
 import { isTablet, rf } from '../../utils/responsive';
+import useCompactLayout from '../../hooks/useCompactLayout';
 
 const SearchingScreen = () => {
   const route = useRoute<StackRouteProps<typeof ROUTES.SEARCHING>>();
@@ -42,6 +43,8 @@ const SearchingScreen = () => {
   const screenProgress = Math.round(
     ((currentIndex + 1) / questions.length) * 100,
   );
+  const { scale: layoutScale, rv, onLayout } = useCompactLayout();
+
   useEffect(() => {
     TTSEventService.addListeners({
       onStart: () => setIsSpeaking(true),
@@ -124,13 +127,15 @@ const SearchingScreen = () => {
 
   return (
     <View
-      style={[styles.container, { backgroundColor: `${data.lightColor}22` }]}
+     onLayout={onLayout}
+      style={[styles.container, { backgroundColor: `${data.lightColor}22`,gap: rv(18) }]}
     >
       <CustomTopbar data={data} progress={screenProgress} />
       <ScreenHeadingSection
         style={styles.headingSection}
         heading={data.cardTitle}
         subText="Search for the correct letter with Buddy! Tap and improve your letter recognition!"
+        scale={layoutScale}
       />
 
       <View
@@ -180,7 +185,7 @@ const SearchingScreen = () => {
             color={data.darkColor}
           />
         </Pressable>
-        <Text style={[styles.questionText, { color: data.darkColor }]}>
+        <Text style={[styles.questionText, { color: data.darkColor,fontSize: rv(25), }]}>
           {questionAsk}
         </Text>
         <View style={styles.optionsContianer}>

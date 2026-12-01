@@ -5,6 +5,7 @@ import {
   FlatList,
   ListRenderItem,
   Image,
+  Platform,
 } from 'react-native';
 import React, { useEffect, useRef, useState } from 'react';
 import { ROUTES } from '../../app/navigation/routeNames';
@@ -16,6 +17,7 @@ import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { alphabetData, LetterCardType } from './data/learning.data';
 import CustomButton from '../../components/customButton/CustomButton';
 import { wp, rf, isTablet } from '../../utils/responsive';
+import useCompactLayout from '../../hooks/useCompactLayout';
 import { styles } from './Learning.styles';
 import TTSService from '../../services/tts.service';
 import TTSEventService from '../../services/ttsEvents.service';
@@ -42,6 +44,10 @@ const LearningScreen: React.FC = () => {
   const current = alphabetData[currentIndex];
   const progress = Math.round(((currentIndex + 1) / alphabetData.length) * 100);
   const tablet = isTablet();
+
+// Larger elements are compacted based on the banner height, without using a ScrollView.
+// The scale remains 1 on iPad/Android, keeping the layout unchanged.
+  const { scale: layoutScale, rv, onLayout } = useCompactLayout();
 
   useEffect(() => {
     TTSEventService.addListeners({
@@ -92,6 +98,7 @@ const LearningScreen: React.FC = () => {
 
   return (
     <View
+      onLayout={onLayout}
       style={[
         styles.container,
         {
@@ -105,6 +112,7 @@ const LearningScreen: React.FC = () => {
       <ScreenHeadingSection
         heading={data.cardTitle}
         subText="Learn letters with Buddy! - tap, listen, and repeat!"
+        scale={layoutScale}
       />
 
       <AnimatedSwitcher animatedKey={currentIndex} isNext={isNext}>
@@ -117,17 +125,25 @@ const LearningScreen: React.FC = () => {
               backgroundColor: `${data.lightColor}66`,
             },
             styles.lettersCard,
+            { marginVertical: rv(15), paddingBottom: rv(15) },
           ]}
         >
           <View style={[{ paddingHorizontal: rf(15) }, styles.rowSpacebetween]}>
             <View style={styles.rowCenter}>
-              <Text style={styles.letterText}>{current.letter}</Text>
+              <Text
+                style={[
+                  styles.letterText,
+                  { fontSize: rv(tablet ? 110 : 140) },
+                ]}
+              >
+                {current.letter}
+              </Text>
               <Text
                 style={[
                   styles.letterText,
                   {
-                    fontSize: rf(tablet ? 90 : 100),
-                    bottom: -rf(10),
+                    fontSize: rv(tablet ? 90 : 100),
+                    bottom: -rv(10),
                     left: -rf(10),
                   },
                 ]}
@@ -135,7 +151,17 @@ const LearningScreen: React.FC = () => {
                 {current.letter.toLowerCase()}
               </Text>
             </View>
-            <Text style={styles.emojiContainer}>{current.emoji}</Text>
+            <Text
+              style={[
+                styles.emojiContainer,
+                {
+                  fontSize: rv(tablet ? 90 : 100),
+                  lineHeight: rv(tablet ? 120 : 170),
+                },
+              ]}
+            >
+              {current.emoji}
+            </Text>
           </View>
 
           <View style={[{ paddingHorizontal: rf(15) }, styles.rowSpacebetween]}>
@@ -170,7 +196,7 @@ const LearningScreen: React.FC = () => {
         style={[
           styles.charecterSection,
           styles.rowSpacebetween,
-          { borderColor: data.darkColor },
+          { borderColor: data.darkColor, padding: rv(15) },
         ]}
       >
         <View style={{ gap: rf(10), flex: 2 }}>
@@ -198,7 +224,15 @@ const LearningScreen: React.FC = () => {
             </Text>
           </View>
         </View>
-        <View style={styles.imgContainer}>
+        <View
+          style={[
+            styles.imgContainer,
+            {
+              height: rv(tablet ? 120 : 100),
+              marginBottom: rv(22),
+            },
+          ]}
+        >
           <Image
             source={
               isSpeaking
@@ -211,8 +245,14 @@ const LearningScreen: React.FC = () => {
         </View>
       </View>
 
-      <View style={styles.letterSliderSection}>
-        <Text style={[styles.subText, styles.letterSliderTitleText]}>
+      <View style={[styles.letterSliderSection, { marginVertical: rv(10) }]}>
+        <Text
+          style={[
+            styles.subText,
+            styles.letterSliderTitleText,
+            { paddingTop: rv(15) },
+          ]}
+        >
           Pick an Alphabets
         </Text>
         <AlphabetsLetterSlider
@@ -220,17 +260,24 @@ const LearningScreen: React.FC = () => {
           currentIndex={currentIndex}
           setCurrentIndex={setCurrentIndex}
           setIsNext={setIsNext}
+          scale={layoutScale}
         />
       </View>
 
-      <View style={[styles.rowSpacebetween, styles.buttonsRow]}>
+      <View
+        style={[
+          styles.rowSpacebetween,
+          styles.buttonsRow,
+          { marginBottom: rv(10) },
+        ]}
+      >
         <CustomButton
           width={isTablet() ? '48%' : wp(45)}
           bottomBorderColor="#d84d16ce"
           colors={['#e8b59e', '#e8b59e']}
           onPress={handlePrev}
-          padding={rf(12)}
-          paddingBottom={rf(9)}
+          padding={rv(12)}
+          paddingBottom={rv(9)}
           btnRadius={rf(15)}
         >
           <View style={styles.rowCenter}>
@@ -241,7 +288,13 @@ const LearningScreen: React.FC = () => {
               color="#d84d16ce"
               style={[{ backgroundColor: '#d84d1645' }, styles.btnIcon]}
             />
-            <Text style={[{ color: '#d84d16ad' }, styles.btnText]}>
+            <Text
+              style={[
+                { color: '#d84d16ad' },
+                styles.btnText,
+                { paddingVertical: Platform.OS === 'ios' ? rv(15) : 0 },
+              ]}
+            >
               Previous
             </Text>
           </View>
@@ -252,12 +305,20 @@ const LearningScreen: React.FC = () => {
           bottomBorderColor="#d84e16"
           colors={['#ff7b38', '#ff6425']}
           onPress={handleNext}
-          padding={rf(12)}
-          paddingBottom={rf(9)}
+          padding={rv(12)}
+          paddingBottom={rv(9)}
           btnRadius={rf(15)}
         >
           <View style={styles.rowCenter}>
-            <Text style={[{ color: '#fff' }, styles.btnText]}>Next</Text>
+            <Text
+              style={[
+                { color: '#fff' },
+                styles.btnText,
+                { paddingVertical: Platform.OS === 'ios' ? rv(15) : 0 },
+              ]}
+            >
+              Next
+            </Text>
             <FontAwesome6
               name="chevron-right"
               iconStyle="solid"
@@ -295,6 +356,7 @@ interface AlphabetsLetterSlider {
   currentIndex: number;
   setCurrentIndex: (index: number) => void;
   setIsNext: (isNext: boolean) => void;
+  scale: number;
 }
 
 const AlphabetsLetterSlider: React.FC<AlphabetsLetterSlider> = ({
@@ -302,8 +364,10 @@ const AlphabetsLetterSlider: React.FC<AlphabetsLetterSlider> = ({
   currentIndex,
   setCurrentIndex,
   setIsNext,
+  scale,
 }) => {
   const flatListRef = useRef<FlatList>(null);
+  const rv = (size: number) => rf(size * scale);
 
   useEffect(() => {
     flatListRef.current?.scrollToIndex({
@@ -332,6 +396,7 @@ const AlphabetsLetterSlider: React.FC<AlphabetsLetterSlider> = ({
             marginRight: index === alphabetData.length - 1 ? rf(10) : 0,
           },
           styles.lettersListItem,
+          { width: rv(50), height: rv(50) },
           styles.rowCenter,
         ]}
         onPress={() => handleOnPress(index)}
@@ -339,7 +404,7 @@ const AlphabetsLetterSlider: React.FC<AlphabetsLetterSlider> = ({
         <Text
           style={[
             styles.letterText,
-            { color: data.midColor, fontSize: rf(25) },
+            { color: data.midColor, fontSize: rv(25) },
           ]}
         >
           {item.letter}
@@ -355,7 +420,10 @@ const AlphabetsLetterSlider: React.FC<AlphabetsLetterSlider> = ({
       horizontal
       showsHorizontalScrollIndicator={false}
       keyExtractor={(_, index) => index.toString()}
-      contentContainerStyle={styles.lettersList}
+      contentContainerStyle={[
+        styles.lettersList,
+        { gap: rv(10), paddingVertical: rv(15) },
+      ]}
       scrollEventThrottle={16}
       renderItem={renderItem}
     />

@@ -29,6 +29,7 @@ interface Props {
   onHoverChange: (isHovering: boolean) => void;
   colors: colorData;
   traySize: { width: number; height: number };
+  compactScale?: number;
 }
 
 const DraggableCookie: React.FC<Props> = ({
@@ -40,9 +41,11 @@ const DraggableCookie: React.FC<Props> = ({
   onHoverChange,
   colors,
   traySize,
+  compactScale = 1,
 }) => {
   const tileRef = useRef<View>(null);
   const stageScale = useStageScale();
+  const rv = (size: number) => rf(size * compactScale);
 
   // The bakery is drawn with the SVG default "xMidYMid meet", so reproduce that
   // same fit transform here and place the cookie relative to the artwork. This
@@ -58,12 +61,13 @@ const DraggableCookie: React.FC<Props> = ({
   const artOffsetX = (trayWidth - artWidth) / divisor;
   const artOffsetY = (trayHeight - artHeight) / 2;
 
-  
   const useArtLayout = isTablet() && artScale > 0;
 
   const position = useMemo(() => {
     if (!useArtLayout) {
-      return { x: data.x, y: data.y };
+      // Banner ke saath tray chhoti ho jaati hai, isliye cookies ko vertically
+      // bhi utna hi compact karte hain taaki tray ke andar rahein.
+      return { x: data.x, y: data.y * compactScale };
     }
     return {
       x: artOffsetX + (data.x / DESIGN_WIDTH) * artWidth,
@@ -72,6 +76,7 @@ const DraggableCookie: React.FC<Props> = ({
   }, [
     data.x,
     data.y,
+    compactScale,
     useArtLayout,
     artOffsetX,
     artOffsetY,
@@ -85,7 +90,7 @@ const DraggableCookie: React.FC<Props> = ({
   );
 
   const tileScale = useArtLayout ? artWidth / DESIGN_WIDTH : 1;
-  const tileSize = rf(isTablet()? 50 : 66) * tileScale;
+  const tileSize = rv(isTablet() ? 50 : 66) * tileScale;
 
   const drag = useLetterDrag({
     data: scaledData,
@@ -95,12 +100,8 @@ const DraggableCookie: React.FC<Props> = ({
     onDrop,
   });
 
-   const {
-    handleUpdateNormal,
-    handleFinalizeNormal,
-    setOrigin,
-    animatedStyle,
-  } = drag;
+  const { handleUpdateNormal, handleFinalizeNormal, setOrigin, animatedStyle } =
+    drag;
 
   const handleLayout = () => {
     tileRef.current?.measureInWindow((x, y, width, height) => {
@@ -144,7 +145,7 @@ const DraggableCookie: React.FC<Props> = ({
         <Text
           style={[
             styles.LetterText,
-            { color: colors.midColor, fontSize: rf(36) * tileScale },
+            { color: colors.midColor, fontSize: rv(36) * tileScale },
           ]}
         >
           {data.data.letter}

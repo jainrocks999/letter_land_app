@@ -28,6 +28,7 @@ import {
   useAppDimensions,
   useRemeasureOnStageChange,
 } from '../../utils/orientation';
+import useCompactLayout from '../../hooks/useCompactLayout';
 
 const FillingLetterScreen = () => {
   const route = useRoute<StackRouteProps<typeof ROUTES.FILLING>>();
@@ -62,6 +63,8 @@ const FillingLetterScreen = () => {
 
   const targetRef = useRef<View>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const { scale: layoutScale, rv, onLayout } = useCompactLayout();
 
   const currentQues = questions[currentIndex];
   const screenProgress = Math.round(
@@ -183,13 +186,15 @@ const FillingLetterScreen = () => {
 
   return (
     <View
-      style={[styles.container, { backgroundColor: `${data.lightColor}22` }]}
+      style={[styles.container, { backgroundColor: `${data.lightColor}22`}]}
+       onLayout={onLayout}
     >
       <CustomTopbar data={data} progress={screenProgress} />
       <ScreenHeadingSection
         style={styles.headingSection}
         heading={data.cardTitle}
         subText="Search for the correct letter with Buddy! Tap and improve your letter recognition!"
+         scale={layoutScale}
       />
 
       <View
@@ -248,7 +253,7 @@ const FillingLetterScreen = () => {
                 isCorrect={isCorrect}
                 styles={styles.characterFeeback}
                 isSpeaking={isSpeaking}
-                imgTop={rf(25)}
+                imgTop={rf( Platform.OS==='ios' ? 15: 25)}
               />
               <View style={styles.letterEmojiSection}>
                 <View

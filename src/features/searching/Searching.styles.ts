@@ -37,7 +37,7 @@ export const styles = StyleSheet.create({
   playArea: {
     ...contentWidth,
     backgroundColor: '#fff',
-    paddingVertical: rf(tablet ? 18: Platform.OS==='ios'? 25 : 15),
+    paddingVertical: rf(tablet ? 18: Platform.OS==='ios'? 16 : 15),
     alignItems: 'center',
     borderWidth: 1,
     borderBottomWidth: rf(7),
@@ -56,7 +56,7 @@ export const styles = StyleSheet.create({
     marginBottom:tablet ?20: Platform.OS==='ios'?10: 15,
     fontFamily: 'Fredoka-Bold',
     fontSize: rf(25),
-    marginHorizontal: Platform.OS==='ios'? 2:  rf(35),
+    marginHorizontal: Platform.OS==='ios'? rf(5):  rf(35),
     textAlign: 'center',
     letterSpacing: 0.8,
   },

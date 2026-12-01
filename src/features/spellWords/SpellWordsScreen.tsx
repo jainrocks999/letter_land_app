@@ -26,6 +26,7 @@ import LetterSlot from './components/LetterSlot';
 import DraggableTile, { SlotRectType } from './components/DraggableTile';
 import CustomButton from '../../components/customButton/CustomButton';
 import { isTablet, rf, useAppDimensions } from '../../utils/responsive';
+import useCompactLayout from '../../hooks/useCompactLayout';
 
 type Feedback = 'none' | 'oops' | 'yay';
 
@@ -53,7 +54,7 @@ const SpellWordsScreen = () => {
   const { updateProgress } = useActivityProContext();
   const { rewardCorrect, rewardWrong, rewardComplete, startNewRound } =
     useActivityRewards(data);
-
+  const { scale: layoutScale, rv, onLayout } = useCompactLayout();
   const [words, setWords] = useState<SpellWordType[]>(generateSpellRound);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [tiles, setTiles] = useState<SpellTileType[]>(() =>
@@ -261,12 +262,14 @@ const SpellWordsScreen = () => {
 
   return (
     <View
-      style={[styles.container, { backgroundColor: `${data.lightColor}33` }]}
+      onLayout={onLayout}
+      style={[styles.container, { backgroundColor: `${data.lightColor}33`,gap: rv(18)}]}
     >
       <CustomTopbar data={data} progress={screenProgress} />
       <ScreenHeadingSection
         heading={data.cardTitle}
         subText="Put every letter back in its home!"
+        scale={layoutScale}
       />
 
       <View

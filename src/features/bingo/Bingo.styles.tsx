@@ -51,7 +51,6 @@ export const styles = StyleSheet.create({
   },
   letterText: {
     fontFamily: 'Fredoka-Bold',
-    fontSize: rf(tablet ? 70:80),
     color: '#e85216',
   },
   smallLetterCard: {
@@ -132,13 +131,14 @@ export const styles = StyleSheet.create({
   },
   bingoListContent: {
     gap: rf(10),
-    width:tablet ? '50%': Platform.OS==='ios'? "90%": '95%',
+    width:tablet ? '50%': Platform.OS==='ios'? "85%": '95%',
     alignSelf:"center"
   },
   footerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingVertical: rf(10),
+    paddingTop: rf(Platform.OS==='ios'?0: 10),
+    paddingBottom: rf(10)
   },
   hearAgainIcon: {
     paddingVertical: rf(8),

@@ -6,13 +6,22 @@ interface Props {
   heading: string;
   subText: string;
   style?: StyleProp<ViewStyle>;
+  /** Optional compact scale for screens that lose space to the banner. */
+  scale?: number;
 }
 
-const ScreenHeadingSection: React.FC<Props> = ({ heading, subText, style }) => {
+const ScreenHeadingSection: React.FC<Props> = ({
+  heading,
+  subText,
+  style,
+  scale = 1,
+}) => {
+  const rv = (size: number) => rf(size * scale);
+
   return (
-    <View style={[{ marginBottom: rf(5) }, style]}>
-      <Text style={styles.handingText}>{heading}</Text>
-      <Text style={styles.subText}>{subText}</Text>
+    <View style={[{ marginBottom: rv(5) }, style]}>
+      <Text style={[styles.handingText, { fontSize: rv(35) }]}>{heading}</Text>
+      <Text style={[styles.subText, { fontSize: rv(13) }]}>{subText}</Text>
     </View>
   );
 };
