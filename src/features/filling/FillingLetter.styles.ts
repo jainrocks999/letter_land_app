@@ -43,7 +43,7 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderBottomWidth: rf(7),
     borderRadius: rf(10),
-    height: '62%',
+    height: Platform.OS=='ios'?'60%':'62%',
     justifyContent: 'space-around',
   },
   speakBtn: {

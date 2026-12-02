@@ -33,8 +33,8 @@ const AppContent = () => {
             style={[
               styles.screen,
               {
-                paddingTop: insets.top,
-                paddingBottom: insets.bottom,
+                // paddingTop: insets.top,
+                // paddingBottom: insets.bottom,
                 paddingLeft: insets.left,
                 paddingRight: insets.right,
               },

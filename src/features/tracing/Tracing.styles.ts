@@ -10,6 +10,7 @@ export const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: tablet ? rf(24) : rf(15),
     gap: rf(12),
+    paddingBottom:rf(10)
   },
   headingSection: contentWidth,
   traceSection: {

@@ -6,6 +6,7 @@ import {
   ListRenderItem,
   NativeSyntheticEvent,
   NativeScrollEvent,
+  Platform,
 } from 'react-native';
 import React, { useRef, useState } from 'react';
 import Animated, {
@@ -28,6 +29,7 @@ import { styles } from './OnBoarding.styles';
 import Dot from '../../components/siderDot/Dot';
 import FontAwesome6 from '@react-native-vector-icons/fontawesome6';
 import useProfilesContext from '../../app/contexts/profiles/useProfiles';
+import { usePortraitInsets } from '../../utils/orientation';
 
 const OnBoardingScreen = () => {
   const navigation =
@@ -37,6 +39,7 @@ const OnBoardingScreen = () => {
 
   const flatListRef = useRef<Animated.FlatList>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
+  const insets = usePortraitInsets();
 
   const scrollX = useSharedValue(0);
 
@@ -52,7 +55,7 @@ const OnBoardingScreen = () => {
         colors={[item.topColor, item.bottomColor]}
         start={{ x: 0.5, y: 0 }}
         end={{ x: 0.5, y: 1 }}
-        style={styles.singleSlide}
+        style={[styles.singleSlide,Platform.OS!=='ios' && {paddingTop:insets.top}]}
       >
         <View style={styles.slideCard}>
           <View style={styles.badgeSection}>

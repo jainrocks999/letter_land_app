@@ -9,6 +9,7 @@ export const styles = StyleSheet.create({
     paddingHorizontal: tablet ? rf(24) : rf(15),
     justifyContent:'space-between',
     gap: rf(14),
+    paddingBottom:rf(20)
   },
   askingCard: {
     width: '100%',

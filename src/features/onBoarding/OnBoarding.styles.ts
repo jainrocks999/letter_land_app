@@ -5,8 +5,8 @@ const tablet=isTablet();
 
 export const styles = StyleSheet.create({
   skipBtn: {
-    top: 15,
-    right: 15,
+    top: Platform.OS==='ios'? rf(60) : rf(35),
+    right: rf(15),
     borderWidth: 2,
     borderRadius: 20,
     position: 'absolute',
@@ -27,13 +27,13 @@ export const styles = StyleSheet.create({
     left: '5%',
   },
   singleSlide: {
-    height: hp(95),
+    height: hp(100),
     width: wp(100),
-    paddingTop: Platform.OS=='ios' ? 0 : 70,
+    // paddingTop: Platform.OS=='ios' ? 0 : rf(70),
   },
   slideCard: {
-    marginTop: Platform.OS=='ios'? rf(70): 0,
-    height: Platform.OS=='ios'? tablet? "77%": '70%':tablet? "70%":'77%',
+    marginTop: Platform.OS=='ios'? rf(120): rf(70),
+    height: Platform.OS=='ios'? tablet? "77%": '70%':"70%",
     backgroundColor: '#fff',
     marginHorizontal: 20,
     paddingHorizontal:tablet? rf(50) : rf(25),

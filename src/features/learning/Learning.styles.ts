@@ -7,6 +7,7 @@ export const styles = StyleSheet.create({
   container: {
     flex: 1,
     paddingHorizontal: tablet ? rf(24) : rf(15),
+    paddingBottom:rf(10)
   },
   headingSection: {},
   rowCenter: {

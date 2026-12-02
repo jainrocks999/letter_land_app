@@ -318,7 +318,7 @@ const StoryTellingReadScreen = () => {
     <View
       style={[
         styles.readContainer,
-        { backgroundColor: `${data.lightColor}33` },
+        { backgroundColor: `${data.lightColor}33`, paddingTop: insets.top,},
       ]}
     >
       <View style={styles.readHeader}>

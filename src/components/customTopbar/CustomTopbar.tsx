@@ -11,6 +11,7 @@ import useActivityProContext from '../../app/contexts/activityProgress/useActivi
 import StarCounterStatic from '../starCounter/StarCounterStatic';
 import { rf } from '../../utils/responsive';
 import { maybeShowProgressAd } from '../../services/ads.service';
+import { usePortraitInsets } from '../../utils/orientation';
 
 interface CustomTopbarProps {
   data: ActivityCard;
@@ -21,7 +22,8 @@ const CustomTopbar: React.FC<CustomTopbarProps> = ({ data, progress }) => {
   const { updateProgress } = useActivityProContext();
   const navigation =
     useNavigation<StackNavigationProps<typeof ROUTES.LEARNING>>();
-
+   const insets = usePortraitInsets();
+   
   useEffect(() => {
     if (progress == null) return;
 
@@ -42,7 +44,7 @@ const CustomTopbar: React.FC<CustomTopbarProps> = ({ data, progress }) => {
   };
 
   return (
-    <View style={styles.topbar}>
+    <View style={[styles.topbar,{paddingTop: insets.top,}]}>
       <TouchableOpacity onPress={handleGoback} hitSlop={8}>
         <FontAwesome6 name="xmark" iconStyle="solid" size={rf(30)} />
       </TouchableOpacity>
@@ -72,7 +74,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     gap: rf(12),
-    paddingTop: rf(10),
+    // paddingTop: rf(10),
   },
   badgeContainer: {
     paddingVertical: rf(10),

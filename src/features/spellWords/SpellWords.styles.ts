@@ -8,6 +8,7 @@ export const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: tablet ? rf(24) : rf(15),
     gap: rf(14),
+    paddingBottom:rf(10)
   },
   rowSpacebetween: {
     flexDirection: 'row',

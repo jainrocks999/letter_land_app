@@ -21,6 +21,7 @@ import { isTablet, rf } from '../../utils/responsive';
 import AdFreeSection from '../../components/adFreeBanner/Banner';
 import { usePurchase } from '../../app/contexts';
 import { getSku } from '../../config/iap';
+import { usePortraitInsets } from '../../utils/orientation';
 
 type EditorState = { profile: ProfileType | null } | null;
 
@@ -42,6 +43,7 @@ const ParentDashboardScreen = () => {
   const { isPremium, products, busy, buy, restore } = usePurchase();
   const [justPurchased, setJustPurchased] = useState(false);
   const wasPremium = useRef(isPremium);
+  const insets = usePortraitInsets();
 
   const tablet = isTablet();
 
@@ -153,7 +155,7 @@ const ParentDashboardScreen = () => {
 
   return (
     <View style={styles.container}>
-      <View style={styles.topbar}>
+      <View style={[styles.topbar, { paddingTop: insets.top }]}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
           <FontAwesome6 name="xmark" iconStyle="solid" size={rf(30)} />
         </TouchableOpacity>

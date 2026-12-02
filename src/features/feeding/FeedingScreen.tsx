@@ -25,7 +25,7 @@ import SuccessModal from '../../components/customModal/CustomModel';
 import useActivityProContext from '../../app/contexts/activityProgress/useActivityProgress';
 import { ActivitiesKey } from '../../services/mmkv.service';
 import useActivityRewards from '../../hooks/useActivityRewards';
-import { useRemeasureOnStageChange } from '../../utils/orientation';
+import { usePortraitInsets, useRemeasureOnStageChange } from '../../utils/orientation';
 import useCompactLayout from '../../hooks/useCompactLayout';
 import { wp } from '../../utils/responsive';
 import { isTablet } from 'react-native-device-info';
@@ -62,6 +62,7 @@ const FeedingScreen = () => {
   const mouthRef = useRef<View>(null);
   const isResolvingRef = useRef(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const insets = usePortraitInsets();
 
   const currentQues = questions[currentIndex];
   const screenProgress = Math.round(
@@ -196,6 +197,7 @@ const FeedingScreen = () => {
       style={[
         styles.container,
         { backgroundColor: `${data.lightColor}22`, gap: rv(18) },
+        {paddingBottom: insets.bottom}
       ]}
     >
       <CustomTopbar data={data} progress={screenProgress} />

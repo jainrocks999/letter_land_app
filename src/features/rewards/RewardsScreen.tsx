@@ -25,6 +25,7 @@ import CollectStickerOverlay from './components/CollectStickerOverlay';
 import LevelUnlockedModal from '../../components/levelUnlockedModal/LevelUnlockedModal';
 import MusicService from '../../services/music.service';
 import { isTablet, rf } from '../../utils/responsive';
+import { usePortraitInsets } from '../../utils/orientation';
 
 interface CollectingState {
   sticker: StickerType;
@@ -43,6 +44,7 @@ const RewardsScreen = () => {
   // level waiting to be celebrated once the sticker animation finishes
   const [pendingUnlock, setPendingUnlock] = useState<Castle | null>(null);
   const [unlockedLevel, setUnlockedLevel] = useState<Castle | null>(null);
+  const insets = usePortraitInsets();
 
   const table=isTablet()
 
@@ -170,7 +172,7 @@ const RewardsScreen = () => {
 
   return (
     <View ref={containerRef} collapsable={false} style={styles.container}>
-      <View style={styles.topbar}>
+      <View style={[styles.topbar,{paddingTop: insets.top}]}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
           <FontAwesome6 name="xmark" iconStyle="solid" size={rf(30)} />
         </TouchableOpacity>

@@ -15,6 +15,7 @@ import ProfileSwitcherModal from '../../components/profileSwitcher/ProfileSwitch
 import useProfilesContext from '../../app/contexts/profiles/useProfiles';
 import useRewardsContext from '../../app/contexts/rewards/useRewards';
 import {isTablet, rf } from '../../utils/responsive';
+import { usePortraitInsets } from '../../utils/orientation';
 
 const HomeScreen = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -25,6 +26,7 @@ const HomeScreen = () => {
   const scrollX = useSharedValue(0);
   const navigation = useNavigation<StackNavigationProps<typeof ROUTES.HOME>>();
   const collectedStickers = rewards.unlockedStickers.length;
+  const insets = usePortraitInsets();
 
   // stable array identities keep memoized gradients from re-rendering when
   // only currentIndex changes; recomputed solely when sticker count changes
@@ -39,7 +41,7 @@ const HomeScreen = () => {
   );
 
   return (
-    <View style={{ flex: 1 }}>
+    <View style={{ flex: 1 ,paddingTop: insets.top,}}>
       {activityData.map((castle, index) => (
         <AnimatedGradient
           key={castle.id ?? index}

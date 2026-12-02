@@ -26,6 +26,7 @@ import useActivityProContext from '../../app/contexts/activityProgress/useActivi
 import { isTablet, rf } from '../../utils/responsive';
 import {
   useAppDimensions,
+  usePortraitInsets,
   useRemeasureOnStageChange,
 } from '../../utils/orientation';
 import useCompactLayout from '../../hooks/useCompactLayout';
@@ -70,6 +71,7 @@ const FillingLetterScreen = () => {
   const screenProgress = Math.round(
     ((currentIndex + 1) / questions.length) * 100,
   );
+  const insets = usePortraitInsets();
 
   useEffect(() => {
     const removeListeners = TTSEventService.addListeners({
@@ -186,7 +188,7 @@ const FillingLetterScreen = () => {
 
   return (
     <View
-      style={[styles.container, { backgroundColor: `${data.lightColor}22`}]}
+      style={[styles.container, { backgroundColor: `${data.lightColor}22`,paddingBottom: insets.bottom}]}
        onLayout={onLayout}
     >
       <CustomTopbar data={data} progress={screenProgress} />
