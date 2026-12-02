@@ -3,6 +3,7 @@ import PurchaseSevice from '../../../services/purchase.service';
 import {
   ErrorCode,
   finishTransaction,
+  getAvailablePurchases,
   Purchase,
   PurchaseError,
   useIAP,
@@ -39,7 +40,6 @@ const PurchaseProvider = ({ children }: { children: React.ReactNode }) => {
     availablePurchases,
     fetchProducts,
     requestPurchase,
-    getAvailablePurchases,
     restorePurchases,
   } = useIAP({
     onPurchaseSuccess: purchase => {
@@ -71,6 +71,8 @@ const PurchaseProvider = ({ children }: { children: React.ReactNode }) => {
   }, [connected, fetchProducts, getAvailablePurchases]);
 
   useEffect(() => {
+    // restorePurchases() refreshes availablePurchases internally, so granted
+    // premium here only happens after an explicit restore action.
     const owned = availablePurchases.some(p => isPremiumSku(p.productId));
 
     if (owned) grantPremium();

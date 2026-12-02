@@ -17,7 +17,7 @@ import WeeklyChart from './components/WeeklyChart';
 import ActivityReportCard from './components/ActivityReportCard';
 import ProfileEditorModal from './components/ProfileEditorModal';
 import { styles } from './ParentDashboard.styles';
-import { hp, isTablet, rf } from '../../utils/responsive';
+import { isTablet, rf } from '../../utils/responsive';
 import AdFreeSection from '../../components/adFreeBanner/Banner';
 import { usePurchase } from '../../app/contexts';
 import { getSku } from '../../config/iap';
@@ -232,17 +232,17 @@ const ParentDashboardScreen = () => {
             </TouchableOpacity>
           )}
         </ScrollView>
-      
+
         <AdFreeSection
           isAdFree={isPremium}
           justPurchased={justPurchased}
           onThanksDone={() => setJustPurchased(false)}
           onBuyPress={() => buy('premiumLifetime')}
-          //  onRestorePress={restore}
+          onRestorePress={restore}
           price={price}
           buying={busy}
           kidName={selected.name}
-          />
+        />
         <Animated.View
           key={selected.id}
           entering={FadeIn.duration(250)}

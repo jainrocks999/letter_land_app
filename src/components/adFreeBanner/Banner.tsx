@@ -33,10 +33,13 @@ const FONTS = {
 
 const SUNSET = {
   gradient: ['#FFB13B', '#FF6A3D', '#FF3D8B'],
+  thanksGradient: ['#34C46A', '#1FA85A', '#0F8F6E'],
   accent: '#FF5A3D',
+  thanksAccent: '#1FA85A',
   cta: '#E8432F',
   ctaBase: '#FFC7B0',
   iconBase: '#FFD2B8',
+  thanksIconBase: '#C6F0D5',
   tag: '#C2275E',
   subtitle: '#FFF1E8',
   note: '#FFE3D6',
@@ -77,6 +80,7 @@ type Props = {
   justPurchased: boolean;
   onThanksDone: () => void;
   onBuyPress: () => void; // opens the parental gate, never the purchase directly
+  onRestorePress?: () => void;
   price?: string;         // localized store price, e.g. "₹299"
   buying?: boolean;
   kidName?: string;
@@ -87,23 +91,36 @@ export default function AdFreeSection({
   justPurchased,
   onThanksDone,
   onBuyPress,
+  onRestorePress,
   price,
   buying,
   kidName,
 }: Props) {
   // Right after purchase isAdFree is already true, so keep the banner
   // on screen until the parent taps "Awesome!".
-  if (isAdFree && !justPurchased) return <AdFreeBadge />;
+  const showBadge = isAdFree && !justPurchased;
 
+  // Keep both states mounted and toggle visibility with `display: none`.
+  // Restore flips isPremium and justPurchased in quick succession; unmounting
+  // these trees in that window crashes Fabric with
+  // "Attempt to recycle a mounted view".
   return (
-    <GoAdFreeBanner
-      justPurchased={justPurchased}
-      kidName={kidName}
-      price={price}
-      loading={buying}
-      onBuyPress={onBuyPress}
-      onDone={onThanksDone}
-    />
+    <>
+      <View style={showBadge ? undefined : styles.hidden}>
+        <AdFreeBadge />
+      </View>
+      <View style={showBadge ? styles.hidden : undefined}>
+        <GoAdFreeBanner
+          justPurchased={justPurchased}
+          kidName={kidName}
+          price={price}
+          loading={buying}
+          onBuyPress={onBuyPress}
+          onRestorePress={onRestorePress}
+          onDone={onThanksDone}
+        />
+      </View>
+    </>
   );
 }
 
@@ -115,10 +132,11 @@ type BannerProps = {
   price?: string;
   loading?: boolean;
   onBuyPress: () => void;
+  onRestorePress?: () => void;
   onDone: () => void;
 };
 
-function GoAdFreeBanner({ justPurchased, kidName, price, loading, onBuyPress, onDone }: BannerProps) {
+function GoAdFreeBanner({ justPurchased, kidName, price, loading, onBuyPress, onRestorePress, onDone }: BannerProps) {
   const reduceMotion = useReducedMotion();
   const twinkle = useSharedValue(reduceMotion ? 1 : 0.4);
   const scale = useSharedValue(1);
@@ -166,7 +184,7 @@ function GoAdFreeBanner({ justPurchased, kidName, price, loading, onBuyPress, on
       {({ pressed }) => (
         <Animated.View style={[styles.bannerWrap, cardStyle]}>
           <LinearGradient
-            colors={SUNSET.gradient}
+            colors={justPurchased ? SUNSET.thanksGradient : SUNSET.gradient}
             locations={[0, 0.5, 1]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
@@ -186,7 +204,12 @@ function GoAdFreeBanner({ justPurchased, kidName, price, loading, onBuyPress, on
               style={styles.sparkleSmall}
               />
 
-            {justPurchased ? <ThanksContent kidName={kidName} /> : <BuyContent />}
+            <View style={justPurchased ? styles.hidden : undefined}>
+              <BuyContent />
+            </View>
+            <View style={justPurchased ? undefined : styles.hidden}>
+              <ThanksContent kidName={kidName} active={justPurchased} />
+            </View>
 
             <CtaButton
               label={justPurchased ? 'Awesome!' : `Remove ads${price ? ` · ${price}` : ''}`}
@@ -195,11 +218,28 @@ function GoAdFreeBanner({ justPurchased, kidName, price, loading, onBuyPress, on
               pressed={pressed}
               />
 
-            {!justPurchased && (
-              <View style={styles.note}>
-                <FontAwesome6 name="lock" iconStyle="solid" size={rf(11)} color={SUNSET.note} />
-                <Text style={styles.noteText}>Quick parent check first</Text>
-              </View>
+            <View style={[styles.note, justPurchased && styles.hidden]}>
+              <FontAwesome6 name="lock" iconStyle="solid" size={rf(11)} color={SUNSET.note} />
+              <Text style={styles.noteText}>Quick parent check first</Text>
+            </View>
+
+            {onRestorePress && (
+              <Pressable
+                onPress={event => {
+                  event.stopPropagation();
+                  onRestorePress();
+                }}
+                disabled={ctaLoading}
+                accessibilityRole="button"
+                accessibilityLabel="Restore previous purchases"
+                style={({ pressed: restorePressed }) => [
+                  styles.restoreButton,
+                  restorePressed && styles.restoreButtonPressed,
+                  justPurchased && styles.hidden,
+                ]}
+              >
+                <Text style={styles.restoreButtonText}>Restore Purchases</Text>
+              </Pressable>
             )}
             </View>
           </LinearGradient>
@@ -230,13 +270,19 @@ const BuyContent = memo(function BuyContent() {
   );
 });
 
-const ThanksContent = memo(function ThanksContent({ kidName }: { kidName?: string }) {
+const ThanksContent = memo(function ThanksContent({
+  kidName,
+  active,
+}: {
+  kidName?: string;
+  active?: boolean;
+}) {
   const reduceMotion = useReducedMotion();
   const wiggle = useSharedValue(0);
 
-  // Runs once, when the thank-you state mounts
+  // Runs when the thank-you state becomes visible (it stays mounted hidden).
   useEffect(() => {
-    if (reduceMotion) return;
+    if (!active || reduceMotion) return;
     wiggle.value = withDelay(
       350,
       withSequence(
@@ -246,7 +292,7 @@ const ThanksContent = memo(function ThanksContent({ kidName }: { kidName?: strin
         withTiming(0, { duration: 100 }),
       ),
     );
-  }, [reduceMotion, wiggle]);
+  }, [active, reduceMotion, wiggle]);
 
   const iconStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${wiggle.value}deg` }] }));
   const who = kidName ? `${kidName}'s` : "your kids'";
@@ -254,7 +300,7 @@ const ThanksContent = memo(function ThanksContent({ kidName }: { kidName?: strin
   return (
     <>
       <Animated.View style={[styles.thanksIcon, iconStyle]}>
-        <FontAwesome6 name="face-grin-stars" iconStyle="solid" size={rf(32)} color={SUNSET.accent} />
+        <FontAwesome6 name="face-grin-stars" iconStyle="solid" size={rf(32)} color={SUNSET.thanksAccent} />
       </Animated.View>
       <Text style={styles.thanksTitle}>You're ad-free!</Text>
       <Text style={styles.thanksSub}>
@@ -268,13 +314,13 @@ type CtaProps = { label: string; showArrow: boolean; loading?: boolean; pressed:
 
 function CtaButton({ label, showArrow, loading, pressed }: CtaProps) {
   return (
-    <View style={styles.ctaBase}>
+    <View style={[styles.ctaBase,!showArrow &&{backgroundColor: SUNSET.thanksIconBase,}]}>
       <View style={[styles.cta, pressed && styles.ctaPressed]}>
         {loading ? (
           <ActivityIndicator color={SUNSET.cta} />
         ) : (
           <>
-            <Text style={styles.ctaText}>{label}</Text>
+            <Text style={[styles.ctaText,!showArrow &&{color: SUNSET.thanksAccent}]}>{label}</Text>
             {showArrow && (
               <FontAwesome6 name="arrow-right" iconStyle="solid" size={rf(16)} color={SUNSET.cta} />
             )}
@@ -412,6 +458,28 @@ const styles = StyleSheet.create({
   note: { ...centered, flexDirection: 'row', marginTop: rf(8), gap: rf(4) },
   noteText: { fontFamily: FONTS.medium, color: SUNSET.note, fontSize: rf(12) },
 
+  // Keeps the banner alive while hidden, avoiding a Fabric unmount crash.
+  hidden: { display: 'none' },
+
+  // Restore
+  restoreButton: {
+    alignSelf: 'center',
+    marginTop: rf(10),
+    paddingVertical: rf(6),
+    paddingHorizontal: rf(14),
+    borderRadius: rf(18),
+    backgroundColor: 'rgba(255,255,255,0.2)',
+  },
+  restoreButtonPressed: {
+    backgroundColor: 'rgba(255,255,255,0.32)',
+  },
+  restoreButtonText: {
+    fontFamily: FONTS.medium,
+    color: WHITE,
+    fontSize: rf(13),
+    textDecorationLine: 'underline',
+  },
+
   // Thank-you state
   thanksIcon: {
     ...circle(rf(64)),
@@ -419,7 +487,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     backgroundColor: WHITE,
     borderBottomWidth: rf(3),
-    borderBottomColor: SUNSET.iconBase,
+    borderBottomColor: SUNSET.thanksIconBase,
     marginBottom: rf(10),
   },
   thanksTitle: { fontFamily: FONTS.bold, color: WHITE, fontSize: rf(24), textAlign: 'center' },
