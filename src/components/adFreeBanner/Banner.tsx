@@ -1,5 +1,6 @@
-import React, { memo, useCallback, useEffect } from 'react';
+import React, { memo, useCallback, useEffect, useRef } from 'react';
 import {
+  AccessibilityInfo,
   ActivityIndicator,
   LayoutChangeEvent,
   Pressable,
@@ -69,6 +70,7 @@ const SHINE_PAUSE_MS = 3500;
 const SHINE_SWEEP_MS = 900;
 const TWINKLE_MS = 900;
 const TWINKLE_PAUSE_MS = 3000;
+const THANKS_DURATION_MS = 3000;
 
 const circle = (size: number) => ({ width: size, height: size, borderRadius: size / 2 });
 const centered = { alignItems: 'center', justifyContent: 'center' } as const;
@@ -164,6 +166,30 @@ function GoAdFreeBanner({ justPurchased, kidName, price, loading, onBuyPress, on
       withSpring(1, { damping: 10, stiffness: 140 }),
     );
   }, [justPurchased, reduceMotion, scale]);
+
+  // Always call the latest onDone without restarting the timer on re-renders
+  const onDoneRef = useRef(onDone);
+  useEffect(() => {
+    onDoneRef.current = onDone;
+  }, [onDone]);
+
+  // Auto-dismiss the thank-you card (skipped when a screen reader is on,
+  // so those parents get as long as they need)
+  useEffect(() => {
+    if (!justPurchased) return;
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    AccessibilityInfo.isScreenReaderEnabled().then(enabled => {
+      if (cancelled || enabled) return;
+      timer = setTimeout(() => onDoneRef.current(), THANKS_DURATION_MS);
+    });
+
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+    };
+  }, [justPurchased]);
 
   const sparkleStyle = useAnimatedStyle(() => ({ opacity: twinkle.value }));
   const cardStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));

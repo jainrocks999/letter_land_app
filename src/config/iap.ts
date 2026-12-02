@@ -3,7 +3,7 @@ import { Platform } from "react-native";
 export const IAP_IDS={
     premiumLifetime:{
         ios:'com.eflashapps.eletter.adfree.lifetime',
-        android:'premium_lifetime',
+        android:'com.eflashapps.eletter.adfree.lifetime',
     }
 }as const;
 
