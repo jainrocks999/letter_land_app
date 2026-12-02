@@ -2,6 +2,7 @@ import { PropsWithChildren } from 'react';
 import {
   ActivityProProvider,
   ProfilesProvider,
+  PurchaseProvider,
   RewardsProvider,
   SettingsProvider,
   ToastProvider,
@@ -10,6 +11,7 @@ import {
 const AppProviders = ({ children }: PropsWithChildren) => {
   return (
     <ToastProvider>
+      <PurchaseProvider>
       <SettingsProvider>
         <ProfilesProvider>
           <ActivityProProvider>
@@ -17,6 +19,7 @@ const AppProviders = ({ children }: PropsWithChildren) => {
           </ActivityProProvider>
         </ProfilesProvider>
       </SettingsProvider>
+      </PurchaseProvider>
     </ToastProvider>
   );
 };

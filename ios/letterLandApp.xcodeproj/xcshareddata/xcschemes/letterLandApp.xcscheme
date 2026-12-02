@@ -60,6 +60,9 @@
             ReferencedContainer = "container:letterLandApp.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
+      <StoreKitConfigurationFileReference
+         identifier = "../eLetter: Kids Alphabet &amp; Words.storekit">
+      </StoreKitConfigurationFileReference>
    </LaunchAction>
    <ProfileAction
       buildConfiguration = "Release"

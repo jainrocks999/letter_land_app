@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import FontAwesome6 from '@react-native-vector-icons/fontawesome6';
@@ -17,7 +17,10 @@ import WeeklyChart from './components/WeeklyChart';
 import ActivityReportCard from './components/ActivityReportCard';
 import ProfileEditorModal from './components/ProfileEditorModal';
 import { styles } from './ParentDashboard.styles';
-import { isTablet, rf } from '../../utils/responsive';
+import { hp, isTablet, rf } from '../../utils/responsive';
+import AdFreeSection from '../../components/adFreeBanner/Banner';
+import { usePurchase } from '../../app/contexts';
+import { getSku } from '../../config/iap';
 
 type EditorState = { profile: ProfileType | null } | null;
 
@@ -36,13 +39,25 @@ const ParentDashboardScreen = () => {
   const { progressData } = useActivityProContext();
   const [selectedId, setSelectedId] = useState(activeProfileId);
   const [editor, setEditor] = useState<EditorState>(null);
+  const { isPremium, products, busy, buy, restore } = usePurchase();
+  const [justPurchased, setJustPurchased] = useState(false);
+  const wasPremium = useRef(isPremium);
 
-  const tablet=isTablet()
+  const tablet = isTablet();
+
+  useEffect(() => {
+    if (isPremium && !wasPremium.current) setJustPurchased(true);
+    wasPremium.current = isPremium;
+  }, [isPremium]);
+
+  const price = products.find(
+    p => p.id === getSku('premiumLifetime'),
+  )?.displayPrice;
 
   const selected =
     profiles.find(profile => profile.id === selectedId) ?? profiles[0];
   const isActive = selected.id === activeProfileId;
-  
+
   const report = useMemo(
     () => getKidReport(selected.id),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -217,7 +232,17 @@ const ParentDashboardScreen = () => {
             </TouchableOpacity>
           )}
         </ScrollView>
-
+      
+        <AdFreeSection
+          isAdFree={isPremium}
+          justPurchased={justPurchased}
+          onThanksDone={() => setJustPurchased(false)}
+          onBuyPress={() => buy('premiumLifetime')}
+          //  onRestorePress={restore}
+          price={price}
+          buying={busy}
+          kidName={selected.name}
+          />
         <Animated.View
           key={selected.id}
           entering={FadeIn.duration(250)}
@@ -245,7 +270,7 @@ const ParentDashboardScreen = () => {
                 <FontAwesome6
                   name="pen"
                   iconStyle="solid"
-                  size={rf(tablet? 20 : 15)}
+                  size={rf(tablet ? 20 : 15)}
                   color="#1a105f"
                 />
               </TouchableOpacity>
@@ -257,7 +282,7 @@ const ParentDashboardScreen = () => {
                   <FontAwesome6
                     name="trash"
                     iconStyle="solid"
-                    size={rf(tablet? 20 : 15)}
+                    size={rf(tablet ? 20 : 15)}
                     color="#d8493a"
                   />
                 </TouchableOpacity>

@@ -8,6 +8,7 @@ import mobileAds, {
 } from 'react-native-google-mobile-ads';
 import appConfig from '../../app.json';
 import { Platform } from 'react-native';
+import PurchaseSevice from './purchase.service';
 
 const adsConfig = appConfig['react-native-google-mobile-ads'];
 const UNIT_ID = __DEV__
@@ -141,6 +142,10 @@ export const initInterstitial = () => {
 };
 
 export const showInterstitial = (onDone?: () => void) => {
+  if (PurchaseSevice.isPremium()) {
+    onDone?.();
+    return;
+  }
   if (Platform.OS === 'ios') {
     if (showNativeInterstitial) showNativeInterstitial();
     onDone?.();
@@ -170,6 +175,7 @@ export const showInterstitial = (onDone?: () => void) => {
  * Ek hi jump me multiple thresholds cross ho to bhi sirf ek ad.
  */
 export const maybeShowProgressAd = (key: string, progress: number) => {
+  if (PurchaseSevice.isPremium()) return;
   if (!adsReady) return;
 
   // activity dobara shuru hui to thresholds reset
@@ -201,6 +207,7 @@ let completedStoryCount = 0;
  * Har 2 story complete hone ke baad interstitial dikhao.
  */
 export const maybeShowStoryCompletionAd = () => {
+  if (PurchaseSevice.isPremium()) return;
   if (!adsReady) return;
   completedStoryCount += 1;
   if (completedStoryCount % 2 === 0) {

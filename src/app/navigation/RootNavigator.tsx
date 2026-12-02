@@ -29,6 +29,7 @@ import { setNativeInterstitialHandler } from '../../services/ads.service';
 import NativeInterstitialAd from '../../components/ads/NativeInterstitialAd';
 import ParentGateModal from '../../components/parentGateModal/ParentGateModal';
 import useToast from '../contexts/toast/useToast';
+import { usePurchase } from '../contexts';
 
 const ACTIVITY_ROUTES: string[] = [
   ROUTES.LEARNING,
@@ -60,6 +61,7 @@ const RootNavigator = () => {
   const [bannerGateVisible, setBannerGateVisible] = useState(false);
   const [bannerUnlocked, setBannerUnlocked] = useState(false);
   const { showToast } = useToast();
+  const {isPremium} = usePurchase();
 
   const Stack = createNativeStackNavigator<RootStackParamList>();
   const navigationRef = useNavigationContainerRef<RootStackParamList>();
@@ -67,6 +69,10 @@ const RootNavigator = () => {
   useEffect(() => {
     setNativeInterstitialHandler(() => setNativeAdVisible(true));
   }, []);
+
+  useEffect(() => {
+    if (isPremium) setNativeAdVisible(false);
+  }, [isPremium]);
 
   useEffect(() => {
     if (!bannerUnlocked) return;
@@ -128,7 +134,7 @@ const RootNavigator = () => {
             component={ParentDashboardScreen}
           />
         </Stack.Navigator>
-        {showBanner && (
+        {showBanner && !isPremium && (
           <BannerAdView
             locked={Platform.OS === 'ios' && !bannerUnlocked}
             onLockedPress={() => setBannerGateVisible(true)}
@@ -142,11 +148,11 @@ const RootNavigator = () => {
           onCancel={() => setBannerGateVisible(false)}
         />
         {Platform.OS === 'ios' && (
-  <NativeInterstitialAd
-    visible={nativeAdVisible}
-    onClose={() => setNativeAdVisible(false)}
-  />
-)}
+          <NativeInterstitialAd
+            visible={nativeAdVisible && !isPremium}
+            onClose={() => setNativeAdVisible(false)}
+          />
+        )}
       </View>
     </NavigationContainer>
   );

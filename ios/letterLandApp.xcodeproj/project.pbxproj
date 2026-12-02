@@ -17,6 +17,7 @@
 		761780ED2CA45674006654EE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EC2CA45674006654EE /* AppDelegate.swift */; };
 		B1E9D6E530074060A8636B7B /* Fredoka-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 77AAD3AFF802444CAF50B7E1 /* Fredoka-Bold.ttf */; };
 		E01A57EF497343169B4AAAD3 /* Fredoka-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 82D942319A4A430DA451455A /* Fredoka-Medium.ttf */; };
+		E02DE6B230BECD16009C548A /* eLetter: Kids Alphabet & Words.storekit in Resources */ = {isa = PBXBuildFile; fileRef = E02DE6B130BECD16009C548A /* eLetter: Kids Alphabet & Words.storekit */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -32,6 +33,8 @@
 		761780EC2CA45674006654EE /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = letterLandApp/AppDelegate.swift; sourceTree = "<group>"; };
 		77AAD3AFF802444CAF50B7E1 /* Fredoka-Bold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 511881251769; includeInIndex = 0; lastKnownFileType = unknown; name = "Fredoka-Bold.ttf"; path = "../src/assets/fonts/Fredoka-Bold.ttf"; sourceTree = "<group>"; };
 		82D942319A4A430DA451455A /* Fredoka-Medium.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 511881251769; includeInIndex = 0; lastKnownFileType = unknown; name = "Fredoka-Medium.ttf"; path = "../src/assets/fonts/Fredoka-Medium.ttf"; sourceTree = "<group>"; };
+		E02DE6AF30BEC9FE009C548A /* letterLandApp.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = letterLandApp.entitlements; path = letterLandApp/letterLandApp.entitlements; sourceTree = "<group>"; };
+		E02DE6B130BECD16009C548A /* eLetter: Kids Alphabet & Words.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; path = "eLetter: Kids Alphabet & Words.storekit"; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 		F4C557A274AC41A48501F72D /* Fredoka-SemiBold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 511881251769; includeInIndex = 0; lastKnownFileType = unknown; name = "Fredoka-SemiBold.ttf"; path = "../src/assets/fonts/Fredoka-SemiBold.ttf"; sourceTree = "<group>"; };
 		F94599696DD54262900F213F /* Fredoka-Regular.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 511881251769; includeInIndex = 0; lastKnownFileType = unknown; name = "Fredoka-Regular.ttf"; path = "../src/assets/fonts/Fredoka-Regular.ttf"; sourceTree = "<group>"; };
@@ -52,11 +55,13 @@
 		13B07FAE1A68108700A75B9A /* letterLandApp */ = {
 			isa = PBXGroup;
 			children = (
+				E02DE6AF30BEC9FE009C548A /* letterLandApp.entitlements */,
 				13B07FB51A68108700A75B9A /* Images.xcassets */,
 				761780EC2CA45674006654EE /* AppDelegate.swift */,
 				5E1DEA1C2F4B4F0E9A1B2C3D /* SceneDelegate.swift */,
 				13B07FB61A68108700A75B9A /* Info.plist */,
 				13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */,
+				E02DE6B130BECD16009C548A /* eLetter: Kids Alphabet & Words.storekit */,
 			);
 			name = letterLandApp;
 			sourceTree = "<group>";
@@ -184,6 +189,7 @@
 			files = (
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
 				27639B20A40C0BD2721CB72A /* PrivacyInfo.xcprivacy in Resources */,
+				E02DE6B230BECD16009C548A /* eLetter: Kids Alphabet & Words.storekit in Resources */,
 				E01A57EF497343169B4AAAD3 /* Fredoka-Medium.ttf in Resources */,
 				1CE71823FFF241DB8B84EE21 /* Fredoka-Light.ttf in Resources */,
 				B1E9D6E530074060A8636B7B /* Fredoka-Bold.ttf in Resources */,
@@ -302,6 +308,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = letterLandApp/letterLandApp.entitlements;
 				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = MM8CWENXY2;
 				ENABLE_BITCODE = NO;
@@ -337,6 +344,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = letterLandApp/letterLandApp.entitlements;
 				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = MM8CWENXY2;
 				INFOPLIST_FILE = letterLandApp/Info.plist;

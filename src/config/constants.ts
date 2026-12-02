@@ -18,6 +18,7 @@ export const STORAGE_KEYS = {
     MATCHING2: 'matching2',
     READING: 'reading',
   },
+  IAP_PREMIUM:'iapPremium'
 };
 
 export const DEFAULT_ACTIVITIES_PRPOGRESS = {
