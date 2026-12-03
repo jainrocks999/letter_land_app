@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import Animated, {
   Easing,
+  LinearTransition,
   cancelAnimation,
   interpolate,
   useAnimatedStyle,
@@ -98,20 +99,62 @@ export default function AdFreeSection({
   buying,
   kidName,
 }: Props) {
+  const reduceMotion = useReducedMotion();
+
   // Right after purchase isAdFree is already true, so keep the banner
   // on screen until the parent taps "Awesome!".
   const showBadge = isAdFree && !justPurchased;
 
-  // Keep both states mounted and toggle visibility with `display: none`.
-  // Restore flips isPremium and justPurchased in quick succession; unmounting
-  // these trees in that window crashes Fabric with
-  // "Attempt to recycle a mounted view".
+  // Both states stay mounted; only opacity changes, so the switch cannot
+  // unmount native views (which can crash Fabric mid-transaction).
+  const badgeOpacity = useSharedValue(showBadge ? 1 : 0);
+  const bannerOpacity = useSharedValue(showBadge ? 0 : 1);
+
+  useEffect(() => {
+    if (reduceMotion) {
+      badgeOpacity.value = showBadge ? 1 : 0;
+      bannerOpacity.value = showBadge ? 0 : 1;
+      return;
+    }
+
+    const config = { duration: 320, easing: Easing.inOut(Easing.cubic) };
+    badgeOpacity.value = withTiming(showBadge ? 1 : 0, config);
+    bannerOpacity.value = withTiming(showBadge ? 0 : 1, config);
+  }, [showBadge, reduceMotion, badgeOpacity, bannerOpacity]);
+
+  const badgeStyle = useAnimatedStyle(() => ({
+    opacity: badgeOpacity.value,
+    transform: [
+      { scale: interpolate(badgeOpacity.value, [0, 1], [0.94, 1]) },
+      { translateY: interpolate(badgeOpacity.value, [0, 1], [12, 0]) },
+    ],
+  }));
+  const bannerStyle = useAnimatedStyle(() => ({
+    opacity: bannerOpacity.value,
+    transform: [
+      { scale: interpolate(bannerOpacity.value, [0, 1], [0.98, 1]) },
+      { translateY: interpolate(bannerOpacity.value, [0, 1], [6, 0]) },
+    ],
+  }));
+
   return (
-    <>
-      <View style={showBadge ? undefined : styles.hidden}>
+    <Animated.View layout={LinearTransition.duration(320)}>
+      <Animated.View
+        pointerEvents={showBadge ? 'auto' : 'none'}
+        style={[
+          showBadge ? undefined : styles.stateOverlay,
+          badgeStyle,
+        ]}
+      >
         <AdFreeBadge />
-      </View>
-      <View style={showBadge ? styles.hidden : undefined}>
+      </Animated.View>
+      <Animated.View
+        pointerEvents={showBadge ? 'none' : 'auto'}
+        style={[
+          showBadge ? styles.stateOverlay : undefined,
+          bannerStyle,
+        ]}
+      >
         <GoAdFreeBanner
           justPurchased={justPurchased}
           kidName={kidName}
@@ -121,8 +164,8 @@ export default function AdFreeSection({
           onRestorePress={onRestorePress}
           onDone={onThanksDone}
         />
-      </View>
-    </>
+      </Animated.View>
+    </Animated.View>
   );
 }
 
@@ -142,6 +185,7 @@ function GoAdFreeBanner({ justPurchased, kidName, price, loading, onBuyPress, on
   const reduceMotion = useReducedMotion();
   const twinkle = useSharedValue(reduceMotion ? 1 : 0.4);
   const scale = useSharedValue(1);
+  const thanksProgress = useSharedValue(justPurchased ? 1 : 0);
 
   const ctaLoading = justPurchased ? false : !!loading;
   // Sparkle twinkle, loops forever
@@ -166,6 +210,18 @@ function GoAdFreeBanner({ justPurchased, kidName, price, loading, onBuyPress, on
       withSpring(1, { damping: 10, stiffness: 140 }),
     );
   }, [justPurchased, reduceMotion, scale]);
+
+  // Smoothly crossfade the buy and thank-you states (colors + content)
+  useEffect(() => {
+    if (reduceMotion) {
+      thanksProgress.value = justPurchased ? 1 : 0;
+      return;
+    }
+    thanksProgress.value = withTiming(justPurchased ? 1 : 0, {
+      duration: 380,
+      easing: Easing.inOut(Easing.cubic),
+    });
+  }, [justPurchased, reduceMotion, thanksProgress]);
 
   // Always call the latest onDone without restarting the timer on re-renders
   const onDoneRef = useRef(onDone);
@@ -193,6 +249,21 @@ function GoAdFreeBanner({ justPurchased, kidName, price, loading, onBuyPress, on
 
   const sparkleStyle = useAnimatedStyle(() => ({ opacity: twinkle.value }));
   const cardStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  const thanksGradientStyle = useAnimatedStyle(() => ({
+    opacity: thanksProgress.value,
+  }));
+  const buyContentStyle = useAnimatedStyle(() => ({
+    opacity: 1 - thanksProgress.value,
+    transform: [{ translateY: interpolate(thanksProgress.value, [0, 1], [0, -10]) }],
+  }));
+  const thanksContentStyle = useAnimatedStyle(() => ({
+    opacity: thanksProgress.value,
+    transform: [{ translateY: interpolate(thanksProgress.value, [0, 1], [10, 0]) }],
+  }));
+  const buyExtrasStyle = useAnimatedStyle(() => ({
+    opacity: 1 - thanksProgress.value,
+    maxHeight: interpolate(thanksProgress.value, [0, 1], [200, 0]),
+  }));
 
   const a11yLabel = justPurchased
     ? "You're ad-free! Tap to continue."
@@ -209,66 +280,92 @@ function GoAdFreeBanner({ justPurchased, kidName, price, loading, onBuyPress, on
     >
       {({ pressed }) => (
         <Animated.View style={[styles.bannerWrap, cardStyle]}>
-          <LinearGradient
-            colors={justPurchased ? SUNSET.thanksGradient : SUNSET.gradient}
-            locations={[0, 0.5, 1]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.banner}
-          > 
-          <View style={{padding: rf(15)}}>
-            <View style={[styles.bubble, styles.bannerBubbleBig]} />
-            <View style={[styles.bubble, styles.bannerBubbleSmall]} />
-            <Animated.View style={[styles.sparkle, sparkleStyle]}>
-              <FontAwesome6 name="star" iconStyle="solid" size={rf(18)} color={WHITE} />
+          <View style={styles.banner}>
+            <LinearGradient
+              colors={SUNSET.gradient}
+              locations={[0, 0.5, 1]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={StyleSheet.absoluteFill}
+            />
+            <Animated.View style={[StyleSheet.absoluteFill, thanksGradientStyle]}>
+              <LinearGradient
+                colors={SUNSET.thanksGradient}
+                locations={[0, 0.5, 1]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={StyleSheet.absoluteFill}
+              />
             </Animated.View>
-            <FontAwesome6
-              name="star"
-              iconStyle="solid"
-              size={rf(10)}
-              color="rgba(255,255,255,0.7)"
-              style={styles.sparkleSmall}
+
+            <View style={{ padding: rf(15) }}>
+              <View style={[styles.bubble, styles.bannerBubbleBig]} />
+              <View style={[styles.bubble, styles.bannerBubbleSmall]} />
+              <Animated.View style={[styles.sparkle, sparkleStyle]}>
+                <FontAwesome6 name="star" iconStyle="solid" size={rf(18)} color={WHITE} />
+              </Animated.View>
+              <FontAwesome6
+                name="star"
+                iconStyle="solid"
+                size={rf(10)}
+                color="rgba(255,255,255,0.7)"
+                style={styles.sparkleSmall}
               />
 
-            <View style={justPurchased ? styles.hidden : undefined}>
-              <BuyContent />
-            </View>
-            <View style={justPurchased ? undefined : styles.hidden}>
-              <ThanksContent kidName={kidName} active={justPurchased} />
-            </View>
+              <Animated.View layout={LinearTransition.duration(380)}>
+                <Animated.View
+                  pointerEvents={justPurchased ? 'none' : 'auto'}
+                  style={[justPurchased ? styles.stateOverlay : undefined, buyContentStyle]}
+                >
+                  <BuyContent />
+                </Animated.View>
+                <Animated.View
+                  pointerEvents={justPurchased ? 'auto' : 'none'}
+                  style={[
+                    justPurchased ? undefined : styles.stateOverlay,
+                    thanksContentStyle,
+                  ]}
+                >
+                  <ThanksContent kidName={kidName} active={justPurchased} />
+                </Animated.View>
+              </Animated.View>
 
-            <CtaButton
-              label={justPurchased ? 'Awesome!' : `Remove ads${price ? ` · ${price}` : ''}`}
-              showArrow={!justPurchased}
-              loading={ctaLoading}
-              pressed={pressed}
+              <CtaButton
+                label={justPurchased ? 'Awesome!' : `Remove ads${price ? ` · ${price}` : ''}`}
+                showArrow={!justPurchased}
+                loading={ctaLoading}
+                pressed={pressed}
               />
 
-            <View style={[styles.note, justPurchased && styles.hidden]}>
-              <FontAwesome6 name="lock" iconStyle="solid" size={rf(11)} color={SUNSET.note} />
-              <Text style={styles.noteText}>Quick parent check first</Text>
-            </View>
-
-            {onRestorePress && (
-              <Pressable
-                onPress={event => {
-                  event.stopPropagation();
-                  onRestorePress();
-                }}
-                disabled={ctaLoading}
-                accessibilityRole="button"
-                accessibilityLabel="Restore previous purchases"
-                style={({ pressed: restorePressed }) => [
-                  styles.restoreButton,
-                  restorePressed && styles.restoreButtonPressed,
-                  justPurchased && styles.hidden,
-                ]}
+              <Animated.View
+                pointerEvents={justPurchased ? 'none' : 'auto'}
+                style={[styles.buyExtras, buyExtrasStyle]}
               >
-                <Text style={styles.restoreButtonText}>Restore Purchases</Text>
-              </Pressable>
-            )}
+                <View style={styles.note}>
+                  <FontAwesome6 name="lock" iconStyle="solid" size={rf(11)} color={SUNSET.note} />
+                  <Text style={styles.noteText}>Quick parent check first</Text>
+                </View>
+
+                {onRestorePress && (
+                  <Pressable
+                    onPress={event => {
+                      event.stopPropagation();
+                      onRestorePress();
+                    }}
+                    disabled={ctaLoading}
+                    accessibilityRole="button"
+                    accessibilityLabel="Restore previous purchases"
+                    style={({ pressed: restorePressed }) => [
+                      styles.restoreButton,
+                      restorePressed && styles.restoreButtonPressed,
+                    ]}
+                  >
+                    <Text style={styles.restoreButtonText}>Restore Purchases</Text>
+                  </Pressable>
+                )}
+              </Animated.View>
             </View>
-          </LinearGradient>
+          </View>
         </Animated.View>
       )}
     </Pressable>
@@ -340,18 +437,19 @@ type CtaProps = { label: string; showArrow: boolean; loading?: boolean; pressed:
 
 function CtaButton({ label, showArrow, loading, pressed }: CtaProps) {
   return (
-    <View style={[styles.ctaBase,!showArrow &&{backgroundColor: SUNSET.thanksIconBase,}]}>
+    <View style={[styles.ctaBase, !showArrow && { backgroundColor: SUNSET.thanksIconBase }]}>
       <View style={[styles.cta, pressed && styles.ctaPressed]}>
-        {loading ? (
+        <View style={[styles.ctaLabelRow, loading && styles.hidden]}>
+          <Text style={[styles.ctaText, !showArrow && { color: SUNSET.thanksAccent }]}>
+            {label}
+          </Text>
+          <View style={showArrow ? undefined : styles.hidden}>
+            <FontAwesome6 name="arrow-right" iconStyle="solid" size={rf(16)} color={SUNSET.cta} />
+          </View>
+        </View>
+        <View style={[styles.ctaSpinner, !loading && styles.hidden]} pointerEvents="none">
           <ActivityIndicator color={SUNSET.cta} />
-        ) : (
-          <>
-            <Text style={[styles.ctaText,!showArrow &&{color: SUNSET.thanksAccent}]}>{label}</Text>
-            {showArrow && (
-              <FontAwesome6 name="arrow-right" iconStyle="solid" size={rf(16)} color={SUNSET.cta} />
-            )}
-          </>
-        )}
+        </View>
       </View>
     </View>
   );
@@ -484,8 +582,22 @@ const styles = StyleSheet.create({
   note: { ...centered, flexDirection: 'row', marginTop: rf(8), gap: rf(4) },
   noteText: { fontFamily: FONTS.medium, color: SUNSET.note, fontSize: rf(12) },
 
-  // Keeps the banner alive while hidden, avoiding a Fabric unmount crash.
+  // Keeps views alive while hidden, avoiding a Fabric unmount crash.
   hidden: { display: 'none' },
+
+  // Crossfade helpers: the inactive state is overlaid so it keeps no layout.
+  stateOverlay: { position: 'absolute', left: 0, right: 0, top: 0 },
+  buyExtras: { overflow: 'hidden' },
+
+  ctaLabelRow: { flexDirection: 'row', alignItems: 'center', gap: rf(6) },
+  ctaSpinner: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    ...centered,
+  },
 
   // Restore
   restoreButton: {
