@@ -11,12 +11,14 @@ import {
 import { ALL_SKUS, getSku, IapKey } from '../../../config/iap';
 import { Alert, Platform } from 'react-native';
 import { PurchaseContext } from './PurchaseContext';
+import useToast from '../toast/useToast';
 
 const isPremiumSku = (sku?: string | null) => !!sku && ALL_SKUS.includes(sku);
 
 const PurchaseProvider = ({ children }: { children: React.ReactNode }) => {
   const [isPremium, setIsPremium] = useState(PurchaseSevice.isPremium);
   const [busy, setBusy] = useState(false);
+  const { showToast } = useToast();
 
   const grantPremium = useCallback(() => {
     PurchaseSevice.setPremium(true);
@@ -35,15 +37,13 @@ const PurchaseProvider = ({ children }: { children: React.ReactNode }) => {
         return;
       }
       if (purchase.purchaseState !== 'purchased') return;
-        console.log(purchase.purchaseState,"venom....")
-        console.log(purchase,"venom....")
       grantPremium();
       await finishTransaction({ purchase, isConsumable: false });
     },
     [grantPremium],
   );
 
-  // Reads what this store account owns. Runs on launch and after restore:
+  // Reads what this store account owns. Runs only after an explicit restore:
   // re-grants premium (reinstall / new phone) and acknowledges any Android
   // purchase the app missed, because Play refunds unacknowledged ones in 3 days.
   const syncOwnedPurchases = useCallback(async (): Promise<boolean> => {
@@ -104,13 +104,9 @@ const PurchaseProvider = ({ children }: { children: React.ReactNode }) => {
       type: 'in-app',
     }).catch(error => console.warn('[iap] fetch in-app failed', error));
 
-    // void getAvailablePurchases().catch(error =>
-    //   console.warn('[iap] getAvailablePurchases failed', error),
-    // );
-    void syncOwnedPurchases().catch(error =>
-      console.warn('[iap] sync purchases failed', error),
-    );
-  }, [connected, fetchProducts, syncOwnedPurchases]);
+    // No automatic restore on launch. Premium is granted only when the parent
+    // taps "Restore Purchases" (see restore() below).
+  }, [connected, fetchProducts]);
 
 
   const buy = useCallback(
@@ -145,46 +141,23 @@ const PurchaseProvider = ({ children }: { children: React.ReactNode }) => {
     try {
       await restorePurchases();
        const restored = await syncOwnedPurchases();
-      Alert.alert(
-        restored ? 'Purchase restored' : 'Nothing to restore',
-        restored
-          ? 'Ad-free is on again.'
-          : 'No earlier purchase was found for this account.',
-      );
+      // Alert.alert(
+      //   restored ? 'Purchase restored' : 'Nothing to restore',
+      //   restored
+      //     ? 'Ad-free is on again.'
+      //     : 'No earlier purchase was found for this account.',
+      // );
+       showToast(
+  restored
+    ? 'Purchase restored successfully. Ad-free is now enabled.'
+    : 'No previous purchase found for this account.'
+);
     } catch (error) {
       console.warn('[iap] restore failed', error);
     } finally {
       setBusy(false);
     }
   }, [restorePurchases,syncOwnedPurchases]);
-
-  // useEffect(() => {
-  //   // restorePurchases() refreshes availablePurchases internally, so granted
-  //   // premium here only happens after an explicit restore action.
-  //   // const owned = availablePurchases.some(p => isPremiumSku(p.productId));
-
-  //   // if (owned) grantPremium();
-  //   const owned = availablePurchases.filter(
-  //     p => isPremiumSku(p.productId) && p.purchaseState === 'purchased',
-  //   );
-  //   if (owned.length === 0) return;
-
-  //   grantPremium();
-  //   owned
-  // .filter(
-  //   p =>
-  //     Platform.OS === 'android' &&
-  //     'isAcknowledgedAndroid' in p &&
-  //     p.isAcknowledgedAndroid === false,
-  // )
-  // .forEach(p => {
-  //   finishTransaction({ purchase: p, isConsumable: false }).catch(error =>
-  //     console.warn('[iap] acknowledge failed', error),
-  //   );
-  // });
-  // }, [availablePurchases, grantPremium]);
-
-  
 
   const value = useMemo(
     () => ({
