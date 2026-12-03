@@ -33,7 +33,8 @@ export const styles = StyleSheet.create({
   },
   slideCard: {
     marginTop: Platform.OS=='ios'? rf(120): rf(70),
-    height: Platform.OS=='ios'? tablet? "77%": '70%':"70%",
+    // height: Platform.OS=='ios'? tablet? "70%": '70%':"70%",
+    height:"70%",
     backgroundColor: '#fff',
     marginHorizontal: 20,
     paddingHorizontal:tablet? rf(50) : rf(25),
